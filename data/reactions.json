@@ -1,0 +1,80 @@
+{
+  "reaction_icd": 0.75,
+  "reactions": [
+    {
+      "id": "eletrificada",
+      "name": "Eletrificada",
+      "requires_existing": "AGUA",
+      "requires_incoming": "RAIO",
+      "convert_surface_to": "RAIO",
+      "duration": 2.5,
+      "bonus_damage": 32.0,
+      "stun_duration": 0.4,
+      "interrupt": true,
+      "color": [0.35, 0.85, 1.0, 0.52]
+    },
+    {
+      "id": "vapor",
+      "name": "Vapor",
+      "requires_existing": "AGUA",
+      "requires_incoming": "FOGO",
+      "consume_surface": true,
+      "duration": 3.5,
+      "bonus_damage": 26.0,
+      "slow_pct": 0.25,
+      "color": [0.85, 0.9, 0.95, 0.42]
+    },
+    {
+      "id": "piso_congelado",
+      "name": "Piso Congelado",
+      "requires_existing": "AGUA",
+      "requires_incoming": "GELO",
+      "convert_surface_to": "GELO",
+      "duration": 4.0,
+      "bonus_damage": 20.0,
+      "slow_pct": 0.45,
+      "stun_duration": 1.2,
+      "color": [0.62, 0.92, 1.0, 0.50]
+    },
+    {
+      "id": "choque_termico",
+      "name": "Choque Térmico",
+      "requires_existing": "GELO",
+      "requires_incoming": "FOGO",
+      "convert_surface_to": "AGUA",
+      "duration": 5.0,
+      "damage_multiplier": 1.5,
+      "bonus_damage": 35.0,
+      "color": [0.25, 0.65, 0.98, 0.45]
+    },
+    {
+      "id": "detonacao_toxica",
+      "name": "Detonação Tóxica",
+      "requires_existing": "VENENO",
+      "requires_incoming": "FOGO",
+      "consume_surface": true,
+      "bonus_damage": 54.0,
+      "aoe_radius": 5.0,
+      "color": [1.0, 0.52, 0.15, 0.65]
+    },
+    {
+      "id": "eclipse",
+      "name": "Eclipse / Expurgo",
+      "requires_existing": "SOMBRA",
+      "requires_incoming": "LUZ",
+      "consume_surface": true,
+      "bonus_damage": 42.0,
+      "purge": true,
+      "color": [1.0, 0.92, 0.65, 0.55]
+    },
+    {
+      "id": "anulacao",
+      "name": "Anulação Arcana",
+      "requires_existing": "ANY_HOSTILE",
+      "requires_incoming": "ARCANO",
+      "consume_surface": true,
+      "bonus_damage": 15.0,
+      "color": [0.75, 0.45, 1.0, 0.50]
+    }
+  ]
+}

@@ -1,0 +1,193 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/hud_main.gd" id="1_hud"]
+
+[node name="HUD" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="FloatingTextLayer" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TopLeft" type="VBoxContainer" parent="."]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 280.0
+offset_bottom = 96.0
+
+[node name="HPBar" type="ProgressBar" parent="TopLeft"]
+custom_minimum_size = Vector2(240, 22)
+layout_mode = 2
+value = 100.0
+
+[node name="ResBar" type="ProgressBar" parent="TopLeft"]
+custom_minimum_size = Vector2(240, 16)
+layout_mode = 2
+value = 100.0
+
+[node name="StatsLabel" type="Label" parent="TopLeft"]
+layout_mode = 2
+text = "Nv.1 (0/100 EXP)"
+
+[node name="TopCenter" type="VBoxContainer" parent="."]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -160.0
+offset_top = 16.0
+offset_right = 160.0
+offset_bottom = 84.0
+grow_horizontal = 2
+
+[node name="TargetLabel" type="Label" parent="TopCenter"]
+layout_mode = 2
+horizontal_alignment = 1
+text = "Alvo: nenhum (Clique Esq. ou [Tab])"
+
+[node name="CastBar" type="ProgressBar" parent="TopCenter"]
+visible = false
+custom_minimum_size = Vector2(280, 18)
+layout_mode = 2
+
+[node name="TopRight" type="VBoxContainer" parent="."]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -240.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = 116.0
+grow_horizontal = 0
+
+[node name="WaveLabel" type="Label" parent="TopRight"]
+layout_mode = 2
+horizontal_alignment = 2
+text = "Onda 0 (Preparação)"
+
+[node name="GoldLabel" type="Label" parent="TopRight"]
+layout_mode = 2
+horizontal_alignment = 2
+text = "Ouro: 100"
+
+[node name="StartWaveBtn" type="Button" parent="TopRight"]
+layout_mode = 2
+text = "INICIAR ONDA 1"
+
+[node name="BottomCenter" type="VBoxContainer" parent="."]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -360.0
+offset_top = -92.0
+offset_right = 360.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="StatusLabel" type="Label" parent="BottomCenter"]
+layout_mode = 2
+horizontal_alignment = 1
+text = "WASD: Mover | RMB: Câmera | Clique/Tab: Alvo | [1-5]: Skills | [E]: Mercado | [I]: Inventário | [T]: Telemetria"
+
+[node name="SkillBar" type="HBoxContainer" parent="BottomCenter"]
+layout_mode = 2
+alignment = 1
+
+[node name="Skill1" type="Button" parent="BottomCenter/SkillBar"]
+custom_minimum_size = Vector2(132, 42)
+layout_mode = 2
+text = "[1] Skill 1"
+
+[node name="Skill2" type="Button" parent="BottomCenter/SkillBar"]
+custom_minimum_size = Vector2(132, 42)
+layout_mode = 2
+text = "[2] Skill 2"
+
+[node name="Skill3" type="Button" parent="BottomCenter/SkillBar"]
+custom_minimum_size = Vector2(132, 42)
+layout_mode = 2
+text = "[3] Skill 3"
+
+[node name="Skill4" type="Button" parent="BottomCenter/SkillBar"]
+custom_minimum_size = Vector2(132, 42)
+layout_mode = 2
+text = "[4] Skill 4"
+
+[node name="Skill5" type="Button" parent="BottomCenter/SkillBar"]
+custom_minimum_size = Vector2(132, 42)
+layout_mode = 2
+text = "[5] Assinatura"
+
+[node name="MarketPanel" type="PanelContainer" parent="."]
+visible = false
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 16.0
+offset_top = -150.0
+offset_right = 340.0
+offset_bottom = 150.0
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="MarketPanel"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="MarketPanel/VBox"]
+layout_mode = 2
+text = "Mercado Aleatório [E]"
+
+[node name="OffersBox" type="VBoxContainer" parent="MarketPanel/VBox"]
+layout_mode = 2
+
+[node name="RerollBtn" type="Button" parent="MarketPanel/VBox"]
+layout_mode = 2
+text = "Reroll (25 Ouro)"
+
+[node name="InventoryPanel" type="PanelContainer" parent="."]
+visible = false
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -310.0
+offset_top = -170.0
+offset_right = -16.0
+offset_bottom = 170.0
+grow_horizontal = 0
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="InventoryPanel"]
+layout_mode = 2
+
+[node name="InvLabel" type="Label" parent="InventoryPanel/VBox"]
+layout_mode = 2
+text = "Inventário"
+
+[node name="TelemetryPanel" type="PanelContainer" parent="."]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -150.0
+offset_top = -100.0
+offset_right = 150.0
+offset_bottom = 100.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="TelemetryPanel"]
+layout_mode = 2
+
+[node name="TelemetryLabel" type="Label" parent="TelemetryPanel/VBox"]
+layout_mode = 2
+text = "Telemetria"

@@ -1,0 +1,23 @@
+{
+  "sets": {
+    "forja_ferro": { "id": "forja_ferro", "name": "Forja de Ferro", "bonus_2": { "defesa": 18 }, "bonus_4": "mitigation_heal_8pct" },
+    "eco_elemental": { "id": "eco_elemental", "name": "Eco Elemental", "bonus_2": { "poder": 14 }, "bonus_4": "reaction_next_skill_20pct" },
+    "vigia_floresta": { "id": "vigia_floresta", "name": "Vigia da Floresta", "bonus_2": { "velocidade": 0.9 }, "bonus_4": "kill_regen_6pct" },
+    "ampulheta_quebrada": { "id": "ampulheta_quebrada", "name": "Ampulheta Quebrada", "bonus_2": { "aceleracao": 12 }, "bonus_4": "interrupt_cdr_2s" },
+    "pacto_sombrio": { "id": "pacto_sombrio", "name": "Pacto Sombrio", "bonus_2": { "critico": 8 }, "bonus_4": "pet_and_dot_25pct" }
+  },
+  "items": {
+    "espada_recruta": { "id": "espada_recruta", "name": "Espada do Recruta", "slot": "arma", "rarity": "comum", "stats": { "poder": 8 }, "base_price": 40 },
+    "cajado_aprendiz": { "id": "cajado_aprendiz", "name": "Cajado de Aprendiz", "slot": "arma", "rarity": "comum", "stats": { "poder": 9, "aceleracao": 3 }, "base_price": 40 },
+    "escudo_ferro_incomum": { "id": "escudo_ferro_incomum", "name": "Escudo da Forja", "slot": "offhand", "rarity": "incomum", "set_id": "forja_ferro", "stats": { "defesa": 14, "vida_max": 35 }, "base_price": 85 },
+    "elmo_forja": { "id": "elmo_forja", "name": "Elmo de Ferro Batido", "slot": "elmo", "rarity": "incomum", "set_id": "forja_ferro", "stats": { "defesa": 12, "vida_max": 30 }, "base_price": 85 },
+    "cajado_mares_raro": { "id": "cajado_mares_raro", "name": "Cajado das Marés Antigas", "slot": "arma", "rarity": "raro", "set_id": "eco_elemental", "stats": { "poder": 24, "aceleracao": 12, "vida_max": 45 }, "passive_effect": { "trigger": "on_element_reaction", "action": "restore_resource", "value": 8 }, "base_price": 160 },
+    "anel_eco": { "id": "anel_eco", "name": "Anel do Eco Elemental", "slot": "anel", "rarity": "incomum", "set_id": "eco_elemental", "stats": { "poder": 12, "critico": 5 }, "base_price": 85 },
+    "manto_vigia": { "id": "manto_vigia", "name": "Armadura do Vigia", "slot": "armadura", "rarity": "raro", "set_id": "vigia_floresta", "stats": { "vida_max": 65, "defesa": 14, "velocidade": 0.6 }, "base_price": 160 },
+    "amuleto_ampulheta": { "id": "amuleto_ampulheta", "name": "Amuleto da Ampulheta", "slot": "amuleto", "rarity": "raro", "set_id": "ampulheta_quebrada", "stats": { "aceleracao": 18, "poder": 12 }, "base_price": 160 },
+    "lamina_pacto_epica": { "id": "lamina_pacto_epica", "name": "Lâmina do Pacto Sombrio", "slot": "arma", "rarity": "epico", "set_id": "pacto_sombrio", "stats": { "poder": 36, "critico": 14, "aceleracao": 10 }, "base_price": 290 },
+    "elmo_arconte_epico": { "id": "elmo_arconte_epico", "name": "Coroa do Arconte", "slot": "elmo", "rarity": "epico", "set_id": "eco_elemental", "stats": { "poder": 28, "vida_max": 85, "aceleracao": 16 }, "base_price": 290 },
+    "pocao_cura": { "id": "pocao_cura", "name": "Poção de Cura", "slot": "utilidade", "rarity": "comum", "heal_pct": 0.40, "base_price": 35 },
+    "elixir_poder": { "id": "elixir_poder", "name": "Elixir de Poder (+15 Poder)", "slot": "utilidade", "rarity": "incomum", "stats": { "poder": 15 }, "base_price": 65 }
+  }
+}

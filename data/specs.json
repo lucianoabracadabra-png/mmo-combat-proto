@@ -1,0 +1,167 @@
+{
+  "bastiao_ferro": {
+    "id": "bastiao_ferro",
+    "class_id": "cavaleiro",
+    "name": "Bastião de Ferro",
+    "archetype_mold": "aprofundamento",
+    "axes": { "frente": 92, "dano": 34, "sustento": 52, "controle": 44, "apoio": 22, "invocacao": 0 },
+    "passive_id": "armadura_reativa",
+    "signature_skill_id": "muralha_absoluta",
+    "stat_mods": { "defesa_flat": 25, "vida_max_pct": 0.15 },
+    "tools": ["Threat", "Mitigation", "Counter"]
+  },
+  "justador_ruptura": {
+    "id": "justador_ruptura",
+    "class_id": "cavaleiro",
+    "name": "Justador de Ruptura",
+    "archetype_mold": "inversao",
+    "axes": { "frente": 64, "dano": 76, "sustento": 28, "controle": 52, "apoio": 18, "invocacao": 0 },
+    "passive_id": "impacto_quebrador",
+    "signature_skill_id": "lanca_ruptura",
+    "stat_mods": { "poder_pct": 0.15, "critico_flat": 8 },
+    "tools": ["Burst", "Stagger", "Dash"]
+  },
+  "marechal_estandarte": {
+    "id": "marechal_estandarte",
+    "class_id": "cavaleiro",
+    "name": "Marechal de Estandarte",
+    "archetype_mold": "traducao",
+    "axes": { "frente": 68, "dano": 38, "sustento": 42, "controle": 34, "apoio": 68, "invocacao": 0 },
+    "passive_id": "aura_comando",
+    "signature_skill_id": "estandarte_guerra",
+    "stat_mods": { "aceleracao_flat": 12, "vida_max_pct": 0.10 },
+    "tools": ["BuffCad", "Aura", "Interrupt"]
+  },
+  "cataclismo_puro": {
+    "id": "cataclismo_puro",
+    "class_id": "elementalista",
+    "name": "Cataclismo Puro",
+    "archetype_mold": "aprofundamento",
+    "axes": { "frente": 10, "dano": 94, "sustento": 12, "controle": 46, "apoio": 14, "invocacao": 0 },
+    "passive_id": "sobrecarga_arcana",
+    "signature_skill_id": "chuva_meteoros",
+    "stat_mods": { "poder_pct": 0.18, "critico_flat": 10 },
+    "tools": ["GroundAoE", "Burst", "Burn"]
+  },
+  "arquiteto_superficies": {
+    "id": "arquiteto_superficies",
+    "class_id": "elementalista",
+    "name": "Arquiteto de Superfícies",
+    "archetype_mold": "inversao",
+    "axes": { "frente": 24, "dano": 62, "sustento": 14, "controle": 88, "apoio": 42, "invocacao": 18 },
+    "passive_id": "reacoes_amplificadas",
+    "signature_skill_id": "confluencia_elemental",
+    "stat_mods": { "poder_pct": 0.05, "aceleracao_flat": 14, "raio_superficie_pct": 0.25 },
+    "tools": ["AoECtrl", "Terrain", "Interrupt"]
+  },
+  "avatar_mares": {
+    "id": "avatar_mares",
+    "class_id": "elementalista",
+    "name": "Avatar de Marés",
+    "archetype_mold": "traducao",
+    "axes": { "frente": 26, "dano": 48, "sustento": 72, "controle": 52, "apoio": 62, "invocacao": 0 },
+    "passive_id": "sifao_vital",
+    "signature_skill_id": "mare_purificadora",
+    "stat_mods": { "vida_max_pct": 0.12, "aceleracao_flat": 10 },
+    "tools": ["Heal", "Dispell", "Knockback"]
+  },
+  "olho_falcao": {
+    "id": "olho_falcao",
+    "class_id": "cacador",
+    "name": "Olho de Falcão",
+    "archetype_mold": "aprofundamento",
+    "axes": { "frente": 12, "dano": 92, "sustento": 14, "controle": 34, "apoio": 18, "invocacao": 0 },
+    "passive_id": "mira_letal",
+    "signature_skill_id": "tiro_perfurante",
+    "stat_mods": { "critico_flat": 18, "poder_pct": 0.12 },
+    "tools": ["CritBurst", "LongRange", "Pierce"]
+  },
+  "armadilheiro_sala": {
+    "id": "armadilheiro_sala",
+    "class_id": "cacador",
+    "name": "Armadilheiro de Sala",
+    "archetype_mold": "inversao",
+    "axes": { "frente": 20, "dano": 60, "sustento": 18, "controle": 86, "apoio": 28, "invocacao": 18 },
+    "passive_id": "espinhos_venenosos",
+    "signature_skill_id": "grade_espinhos",
+    "stat_mods": { "aceleracao_flat": 15, "poder_pct": 0.06 },
+    "tools": ["Terrain", "Root", "Poison"]
+  },
+  "fera_alfa": {
+    "id": "fera_alfa",
+    "class_id": "cacador",
+    "name": "Fera Alfa",
+    "archetype_mold": "traducao",
+    "axes": { "frente": 44, "dano": 58, "sustento": 32, "controle": 46, "apoio": 24, "invocacao": 76 },
+    "passive_id": "elo_matilha",
+    "signature_skill_id": "convocar_lobo_alfa",
+    "stat_mods": { "vida_max_pct": 0.10, "poder_pct": 0.08 },
+    "tools": ["PetTank", "Interrupt", "Threat"]
+  },
+  "colosso_pactado": {
+    "id": "colosso_pactado",
+    "class_id": "invocador",
+    "name": "Colosso Pactado",
+    "archetype_mold": "aprofundamento",
+    "axes": { "frente": 72, "dano": 42, "sustento": 46, "controle": 48, "apoio": 24, "invocacao": 88 },
+    "passive_id": "casca_monolitica",
+    "signature_skill_id": "despertar_colosso",
+    "stat_mods": { "defesa_flat": 18, "vida_max_pct": 0.14 },
+    "tools": ["PetTank", "Taunt", "Shield"]
+  },
+  "enxame_vazio": {
+    "id": "enxame_vazio",
+    "class_id": "invocador",
+    "name": "Enxame do Vazio",
+    "archetype_mold": "inversao",
+    "axes": { "frente": 18, "dano": 82, "sustento": 22, "controle": 38, "apoio": 16, "invocacao": 86 },
+    "passive_id": "proliferacao_sombria",
+    "signature_skill_id": "revoada_vazio",
+    "stat_mods": { "poder_pct": 0.14, "aceleracao_flat": 10 },
+    "tools": ["PetSwarm", "DoT", "AoE"]
+  },
+  "coro_espiritual": {
+    "id": "coro_espiritual",
+    "class_id": "invocador",
+    "name": "Coro Espiritual",
+    "archetype_mold": "traducao",
+    "axes": { "frente": 22, "dano": 36, "sustento": 74, "controle": 32, "apoio": 78, "invocacao": 68 },
+    "passive_id": "harmonia_astral",
+    "signature_skill_id": "totem_coro",
+    "stat_mods": { "aceleracao_flat": 14, "vida_max_pct": 0.10 },
+    "tools": ["PetHeal", "HoT", "BuffEcon"]
+  },
+  "guardiao_ampulheta": {
+    "id": "guardiao_ampulheta",
+    "class_id": "tecelao_tempo",
+    "name": "Guardião da Ampulheta",
+    "archetype_mold": "aprofundamento",
+    "axes": { "frente": 28, "dano": 44, "sustento": 42, "controle": 74, "apoio": 84, "invocacao": 0 },
+    "passive_id": "fluxo_acelerado",
+    "signature_skill_id": "bolha_temporal",
+    "stat_mods": { "aceleracao_flat": 24, "defesa_flat": 10 },
+    "tools": ["BuffCad", "Slow", "Terrain"]
+  },
+  "entropista_agudo": {
+    "id": "entropista_agudo",
+    "class_id": "tecelao_tempo",
+    "name": "Entropista Agudo",
+    "archetype_mold": "inversao",
+    "axes": { "frente": 14, "dano": 88, "sustento": 16, "controle": 52, "apoio": 28, "invocacao": 0 },
+    "passive_id": "colapso_temporal",
+    "signature_skill_id": "detonacao_crono",
+    "stat_mods": { "poder_pct": 0.16, "critico_flat": 10 },
+    "tools": ["DoTBurst", "Arcane", "Purge"]
+  },
+  "medico_reversao": {
+    "id": "medico_reversao",
+    "class_id": "tecelao_tempo",
+    "name": "Médico de Reversão",
+    "archetype_mold": "traducao",
+    "axes": { "frente": 24, "dano": 34, "sustento": 88, "controle": 44, "apoio": 80, "invocacao": 0 },
+    "passive_id": "ecos_vida",
+    "signature_skill_id": "rewind_temporal",
+    "stat_mods": { "vida_max_pct": 0.15, "aceleracao_flat": 15 },
+    "tools": ["Rewind", "Heal", "Dispell"]
+  }
+}

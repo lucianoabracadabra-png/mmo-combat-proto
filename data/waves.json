@@ -1,0 +1,19 @@
+{
+  "waves": [
+    { "wave": 1, "spawns": [{ "id": "enxame", "count": 6 }, { "id": "brutamontes", "count": 1 }], "chest": false },
+    { "wave": 2, "spawns": [{ "id": "enxame", "count": 5 }, { "id": "conjurador", "count": 2 }], "chest": false },
+    { "wave": 3, "spawns": [{ "id": "brutamontes", "count": 2 }, { "id": "batedor_toxico", "count": 2 }, { "id": "conjurador", "count": 2 }], "chest": true },
+    { "wave": 4, "spawns": [{ "id": "totemista", "count": 1 }, { "id": "elite_blindado", "count": 1 }, { "id": "enxame", "count": 6 }], "chest": false },
+    { "wave": 5, "spawns": [{ "id": "mini_boss", "count": 1 }, { "id": "enxame", "count": 4 }], "chest": true },
+    { "wave": 6, "spawns": [{ "id": "brutamontes", "count": 2 }, { "id": "conjurador", "count": 3 }, { "id": "batedor_toxico", "count": 2 }], "chest": false },
+    { "wave": 7, "spawns": [{ "id": "elite_blindado", "count": 2 }, { "id": "totemista", "count": 2 }, { "id": "enxame", "count": 6 }], "chest": false },
+    { "wave": 8, "spawns": [{ "id": "elite_blindado", "count": 2 }, { "id": "conjurador", "count": 3 }, { "id": "batedor_toxico", "count": 3 }], "chest": true },
+    { "wave": 9, "spawns": [{ "id": "brutamontes", "count": 3 }, { "id": "elite_blindado", "count": 2 }, { "id": "totemista", "count": 2 }, { "id": "conjurador", "count": 2 }], "chest": false },
+    { "wave": 10, "spawns": [{ "id": "boss_final", "count": 1 }, { "id": "totemista", "count": 2 }], "chest": true }
+  ],
+  "endless_scaling": {
+    "hp_mult_per_wave": 1.18,
+    "dmg_mult_per_wave": 1.10,
+    "reward_mult_per_wave": 1.12
+  }
+}
