@@ -44,7 +44,10 @@ static func compute_real_cooldown(base_cd: float, aceleracao: float, floor_cd: f
 
 
 static func compute_gcd(aceleracao: float) -> float:
-	return compute_real_cooldown(1.0, aceleracao, 0.65)
+	var meta := DataDB.get_abilities_meta()
+	var base_gcd := float(meta.get("gcd_base_sec", 0.80))
+	var min_gcd := float(meta.get("gcd_min_sec", 0.45))
+	return compute_real_cooldown(base_gcd, aceleracao, min_gcd)
 
 
 static func xp_for_level(lv: int) -> int:

@@ -36,6 +36,7 @@ static func _apply_reaction(tree: SceneTree, surf: SurfaceNode, rx: Dictionary, 
 	var rx_name := str(rx.get("name", "Reação"))
 	GameState.total_reactions += 1
 	EventBus.surface_reaction_triggered.emit(rx_name, surf.global_position)
+	EventBus.on_element_reaction.emit(str(rx.get("id", "")), surf.global_position)
 	EventBus.show_floating_text.emit(surf.global_position + Vector3(0, 1.5, 0), rx_name + "!", Color(0.4, 0.95, 1.0))
 
 	var bonus_dmg := float(rx.get("bonus_damage", 0.0))

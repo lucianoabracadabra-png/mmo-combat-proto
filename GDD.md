@@ -119,9 +119,9 @@ Fórmulas determinísticas e estáveis até o infinito (sem escalas que quebrem 
   $$\text{xp\_necessario}(lv) = \text{round}(100 \times lv^{1.45})$$
   * A cada nível: `+12%` HP base do arquétipo, `+4` Poder, `+3` Defesa.
   * **Marcos de Especialização e Cruzamento:**
-    * **Lv. 1:** Kit `[A]` + `[1–4]` + `[5]` Assinatura (ou `[5]` no Lv. 2 para sensação imediata de ganho).
-    * **Lv. 3 / 6 / 9:** Escolha de **1 de 3 melhorias** rápidas (*Runa*) que modificam uma skill (ex.: *Poça Arcana +25% raio*, *Grito Âncora +2s escudo*).
-    * **Lv. 5 / 10:** Desbloqueia **1 Slot de Passiva Cruzada** (no estilo custo de orçamento: passivas leves custam 1 ponto, passivas definidoras de outra classe custam 2).
+	* **Lv. 1:** Kit `[A]` + `[1–4]` + `[5]` Assinatura (ou `[5]` no Lv. 2 para sensação imediata de ganho).
+	* **Lv. 3 / 6 / 9:** Escolha de **1 de 3 melhorias** rápidas (*Runa*) que modificam uma skill (ex.: *Poça Arcana +25% raio*, *Grito Âncora +2s escudo*).
+	* **Lv. 5 / 10:** Desbloqueia **1 Slot de Passiva Cruzada** (no estilo custo de orçamento: passivas leves custam 1 ponto, passivas definidoras de outra classe custam 2).
 
 ---
 
@@ -220,25 +220,25 @@ Manter as definições em `res://data/*.json` permite editar números e adiciona
 ```json
 {
   "poca_arcana": {
-    "id": "poca_arcana",
-    "name": "Poça Arcana",
-    "class_id": "elementalista",
-    "targeting": "ground_aoe",
-    "range": 18.0,
-    "radius": 4.5,
-    "cooldown": 3.0,
-    "gcd": true,
-    "cost_resource": 15,
-    "cast_time": 0.0,
-    "element": "AGUA",
-    "surface_spawn": {
-      "surface_id": "poca_arcana",
-      "duration": 7.0,
-      "tick_rate": 0.5,
-      "slow_pct": 0.25,
-      "owner_bonus_resource_per_sec": 18.0
-    },
-    "vfx_preset": "vfx_water_pool"
+	"id": "poca_arcana",
+	"name": "Poça Arcana",
+	"class_id": "elementalista",
+	"targeting": "ground_aoe",
+	"range": 18.0,
+	"radius": 4.5,
+	"cooldown": 3.0,
+	"gcd": true,
+	"cost_resource": 15,
+	"cast_time": 0.0,
+	"element": "AGUA",
+	"surface_spawn": {
+	  "surface_id": "poca_arcana",
+	  "duration": 7.0,
+	  "tick_rate": 0.5,
+	  "slow_pct": 0.25,
+	  "owner_bonus_resource_per_sec": 18.0
+	},
+	"vfx_preset": "vfx_water_pool"
   }
 }
 ```
@@ -247,15 +247,15 @@ Manter as definições em `res://data/*.json` permite editar números e adiciona
 ```json
 {
   "arquiteto_superficies": {
-    "id": "arquiteto_superficies",
-    "class_id": "elementalista",
-    "name": "Arquiteto de Superfícies",
-    "archetype_mold": "inversao",
-    "axes": { "frente": 24, "dano": 62, "sustento": 14, "controle": 88, "apoio": 42, "invocacao": 18 },
-    "passive_id": "reacoes_amplificadas",
-    "signature_skill_id": "confluencia_elemental",
-    "stat_mods": { "poder_pct": 0.05, "aceleracao_flat": 10, "raio_superficie_pct": 0.20 },
-    "tools": ["AoECtrl", "Terrain", "Interrupt"]
+	"id": "arquiteto_superficies",
+	"class_id": "elementalista",
+	"name": "Arquiteto de Superfícies",
+	"archetype_mold": "inversao",
+	"axes": { "frente": 24, "dano": 62, "sustento": 14, "controle": 88, "apoio": 42, "invocacao": 18 },
+	"passive_id": "reacoes_amplificadas",
+	"signature_skill_id": "confluencia_elemental",
+	"stat_mods": { "poder_pct": 0.05, "aceleracao_flat": 10, "raio_superficie_pct": 0.20 },
+	"tools": ["AoECtrl", "Terrain", "Interrupt"]
   }
 }
 ```
@@ -264,14 +264,14 @@ Manter as definições em `res://data/*.json` permite editar números e adiciona
 ```json
 {
   "cajado_mares_raro": {
-    "id": "cajado_mares_raro",
-    "name": "Cajado das Marés Antigas",
-    "slot": "arma",
-    "rarity": "raro",
-    "set_id": "eco_elemental",
-    "stats": { "poder": 24, "aceleracao": 12, "vida_max": 45 },
-    "passive_effect": { "trigger": "on_element_reaction", "action": "restore_resource", "value": 8 },
-    "base_price": 160
+	"id": "cajado_mares_raro",
+	"name": "Cajado das Marés Antigas",
+	"slot": "arma",
+	"rarity": "raro",
+	"set_id": "eco_elemental",
+	"stats": { "poder": 24, "aceleracao": 12, "vida_max": 45 },
+	"passive_effect": { "trigger": "on_element_reaction", "action": "restore_resource", "value": 8 },
+	"base_price": 160
   }
 }
 ```
@@ -322,10 +322,10 @@ res://
 │       ├── inventory_ui.gd    # Grade 4x5 + 6 slots + tooltip comparativo
 │       └── market_ui.gd       # 4 ofertas + reroll + lock + iniciar próxima onda
 └── scenes/
-    ├── main_menu.tscn         # Santuário orbital + Menu mínimo
-    ├── arena_map.tscn         # 90x90m, pilares, 4 portais, pedestal mercado/baú
-    ├── entities/              # player.tscn, enemy_base.tscn, pet_base.tscn, surface.tscn
-    └── ui/                    # hud.tscn, inventory.tscn, market.tscn
+	├── main_menu.tscn         # Santuário orbital + Menu mínimo
+	├── arena_map.tscn         # 90x90m, pilares, 4 portais, pedestal mercado/baú
+	├── entities/              # player.tscn, enemy_base.tscn, pet_base.tscn, surface.tscn
+	└── ui/                    # hud.tscn, inventory.tscn, market.tscn
 ```
 
 ---

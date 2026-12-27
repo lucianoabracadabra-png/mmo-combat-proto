@@ -246,6 +246,7 @@ func interrupt_cast() -> void:
 		state = State.CHASE
 		_interrupt_lock_timer = 2.5
 		GameState.total_interrupts += 1
+		EventBus.on_interrupt.emit(null, self)
 		EventBus.cast_bar_updated.emit(self, "", 0.0, false)
 		EventBus.show_floating_text.emit(global_position + Vector3(0, 1.8, 0), "INTERROMPIDO!", Color(0.35, 0.9, 1.0))
 	if is_boss or is_elite:

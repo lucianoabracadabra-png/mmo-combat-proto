@@ -45,7 +45,19 @@ text = "MMO COMBAT PROTO — Escolha sua Classe e Especialização"
 [node name="Columns" type="HBoxContainer" parent="Panel/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 16
+theme_override_constants/separation = 12
+
+[node name="RootCol" type="VBoxContainer" parent="Panel/VBox/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" type="Label" parent="Panel/VBox/Columns/RootCol"]
+layout_mode = 2
+text = "1. Raiz (8)"
+
+[node name="RootList" type="ItemList" parent="Panel/VBox/Columns/RootCol"]
+layout_mode = 2
+size_flags_vertical = 3
 
 [node name="ClassCol" type="VBoxContainer" parent="Panel/VBox/Columns"]
 layout_mode = 2
@@ -53,7 +65,7 @@ size_flags_horizontal = 3
 
 [node name="Label" type="Label" parent="Panel/VBox/Columns/ClassCol"]
 layout_mode = 2
-text = "1. Classe Base"
+text = "2. Classe (20)"
 
 [node name="ClassList" type="ItemList" parent="Panel/VBox/Columns/ClassCol"]
 layout_mode = 2

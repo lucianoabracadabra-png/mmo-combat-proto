@@ -1,9 +1,9 @@
 class_name MarketSys
 extends Node
 
-## Random Market (4 offers: 3 gear + 1 utility), wave rarity weights, reroll, lock, buy.
+## Random Market using 7-tier ItemGenerator (3 gear offers + 1 utility), reroll, lock, buy.
 
-var offers: Array[Dictionary] = [] # { "item": Dictionary, "price": int, "locked": bool, "sold": bool }
+var offers: Array[Dictionary] = []
 var rerolls_this_wave: int = 0
 
 
@@ -58,56 +58,38 @@ func buy_offer(idx: int, inventory: InventorySys) -> bool:
 
 func roll_offers(preserve_locked: bool) -> void:
 	var new_offers: Array[Dictionary] = []
-	var all_items := DataDB.get_all_items().values()
-	var gear_pool: Array[Dictionary] = []
+	var source_key := _wave_to_drop_table(GameState.current_wave)
 	var util_pool: Array[Dictionary] = []
-	for it in all_items:
+	for it in DataDB.get_all_items().values():
 		if str(it.get("slot", "")) == "utilidade":
 			util_pool.append(it)
-		else:
-			gear_pool.append(it)
 
 	for i in range(4):
 		if preserve_locked and i < offers.size() and bool(offers[i].get("locked", false)) and not bool(offers[i].get("sold", false)):
 			new_offers.append(offers[i])
 			continue
-		var pool := util_pool if i == 3 else gear_pool
-		var picked := _pick_weighted_item(pool, GameState.current_wave)
-		var base_p := float(picked.get("base_price", 40))
-		var price := int(round(base_p * (1.0 + 0.18 * float(GameState.current_wave))))
-		new_offers.append({"item": picked, "price": price, "locked": false, "sold": false})
+		if i == 3 and not util_pool.is_empty():
+			var util: Dictionary = util_pool[randi() % util_pool.size()]
+			var u_price := int(round(float(util.get("base_price", 35)) * (1.0 + 0.12 * float(GameState.current_wave))))
+			new_offers.append({"item": util, "price": u_price, "locked": false, "sold": false})
+		else:
+			var gen := ItemGenerator.generate_item(source_key, GameState.selected_root_id, GameState.selected_class_id, GameState.current_wave)
+			if gen.is_empty():
+				continue
+			new_offers.append({"item": gen, "price": int(gen.get("base_price", 40)), "locked": false, "sold": false})
 
 	offers = new_offers
 	EventBus.market_updated.emit()
 
 
-func _pick_weighted_item(pool: Array, wave: int) -> Dictionary:
-	if pool.is_empty():
-		return {}
-	var target_rarity := _roll_rarity(wave)
-	var filtered := pool.filter(func(it: Dictionary) -> bool: return str(it.get("rarity", "comum")) == target_rarity)
-	if filtered.is_empty():
-		filtered = pool
-	return filtered[randi() % filtered.size()]
-
-
-func _roll_rarity(wave: int) -> String:
-	var r := randf() * 100.0
+func _wave_to_drop_table(wave: int) -> String:
 	if wave <= 2:
-		if r < 65.0: return "comum"
-		elif r < 95.0: return "incomum"
-		else: return "raro"
+		return "waves_0_2"
 	elif wave <= 5:
-		if r < 30.0: return "comum"
-		elif r < 75.0: return "incomum"
-		elif r < 97.0: return "raro"
-		else: return "epico"
+		return "waves_3_5"
 	elif wave <= 9:
-		if r < 10.0: return "comum"
-		elif r < 45.0: return "incomum"
-		elif r < 85.0: return "raro"
-		else: return "epico"
+		return "waves_6_9"
+	elif wave <= 14:
+		return "waves_10_14"
 	else:
-		if r < 20.0: return "incomum"
-		elif r < 65.0: return "raro"
-		else: return "epico"
+		return "waves_15_plus"

@@ -1,6 +1,6 @@
 extends Node
 
-## Autoload: decoupled global signal hub for combat, waves, economy, and UI.
+## Autoload: decoupled global signal hub for combat, waves, economy, items, and UI.
 
 @warning_ignore("unused_signal")
 signal damage_dealt(source: Node, target: Node, amount: float, is_crit: bool, element: String)
@@ -18,6 +18,19 @@ signal skill_cooldowns_updated(cooldowns: Dictionary, gcd_left: float, gcd_total
 signal cast_bar_updated(entity: Node, spell_name: String, progress: float, active: bool)
 @warning_ignore("unused_signal")
 signal surface_reaction_triggered(reaction_name: String, world_pos: Vector3)
+
+# Combat & Item-Set decoupled triggers (Section 6)
+@warning_ignore("unused_signal")
+signal on_interrupt(source: Node, target: Node)
+@warning_ignore("unused_signal")
+signal on_element_reaction(reaction_id: String, world_pos: Vector3)
+@warning_ignore("unused_signal")
+signal on_purge_or_dispell(source: Node, target: Node)
+@warning_ignore("unused_signal")
+signal on_mitigation_end(entity: Node)
+@warning_ignore("unused_signal")
+signal on_kill_or_ooc(entity: Node)
+
 @warning_ignore("unused_signal")
 signal wave_started(wave_num: int)
 @warning_ignore("unused_signal")

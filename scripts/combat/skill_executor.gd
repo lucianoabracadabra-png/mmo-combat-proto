@@ -72,9 +72,10 @@ func try_cast(skill_id: String, target: Node3D, ground_pos: Vector3 = Vector3.ZE
 	if is_casting:
 		return false
 
-	# Input buffer within last 0.2s of GCD
+	# Input buffer within last input_buffer_sec of GCD (0.22s default)
+	var buffer_win := float(DataDB.get_abilities_meta().get("input_buffer_sec", 0.22))
 	if uses_gcd and gcd_left > 0.0:
-		if gcd_left <= 0.2:
+		if gcd_left <= buffer_win:
 			queued_skill_id = skill_id
 			queued_ground_pos = ground_pos
 			has_queued = true
@@ -83,7 +84,9 @@ func try_cast(skill_id: String, target: Node3D, ground_pos: Vector3 = Vector3.ZE
 	if float(cooldowns.get(skill_id, 0.0)) > 0.0:
 		return false
 
-	var cost := float(skill.get("cost_resource", 0.0))
+	var stats := GameState.get_computed_player_stats()
+	var cost_mult := maxf(0.25, 1.0 - float(stats.get("reducao_custo_pct", 0.0)) / 100.0 + float(stats.get("custo_recurso_pct", 0.0)) / 100.0)
+	var cost := float(skill.get("cost_resource", 0.0)) * cost_mult
 	if _owner_player.has_method("get_resource") and _owner_player.get_resource() < cost:
 		EventBus.status_message.emit("Recurso insuficiente!")
 		return false
@@ -100,7 +103,6 @@ func try_cast(skill_id: String, target: Node3D, ground_pos: Vector3 = Vector3.ZE
 			EventBus.status_message.emit("Alvo fora de alcance (%.1fm / %.1fm)" % [dist, max_range])
 			return false
 
-	var stats := GameState.get_computed_player_stats()
 	var aceleracao := float(stats.get("aceleracao", 0.0))
 
 	if uses_gcd:

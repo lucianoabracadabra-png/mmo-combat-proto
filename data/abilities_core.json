@@ -1,0 +1,158 @@
+{
+  "schema_meta": {
+    "id": "mmo_abilities_core",
+    "version": "1.0.0",
+    "gcd_base_sec": 0.80,
+    "gcd_min_sec": 0.45,
+    "input_buffer_sec": 0.22,
+    "haste_to_cdr_formula": "1.0 / (1.0 + aceleracao / 100.0)",
+    "hit_damage_formula": "(base_power + poder * poder_coeff) * (1.0 + tag_bonus_pct / 100.0) * crit_mult"
+  },
+  "elemental_reactions": [
+    {
+      "id": "nuvem_eletrificada",
+      "inputs": ["agua", "eletrico"],
+      "duration": 5.0,
+      "tick_sec": 1.2,
+      "effect": "dot_and_micro_interrupt",
+      "base_dmg": 18
+    },
+    {
+      "id": "combustao_densa",
+      "inputs": ["oleo", "fogo"],
+      "duration": 4.0,
+      "tick_sec": 0.75,
+      "effect": "burst_and_burn_dot",
+      "base_dmg": 34
+    },
+    {
+      "id": "vapor_cegante",
+      "inputs": ["fogo", "agua"],
+      "duration": 4.5,
+      "tick_sec": 1.0,
+      "effect": "blind_enemies_dispell_burn",
+      "base_dmg": 8
+    },
+    {
+      "id": "quebra_fragil",
+      "inputs": ["gelo", "impacto"],
+      "duration": 1.2,
+      "tick_sec": 0.0,
+      "effect": "stun_if_staggered",
+      "base_dmg": 26
+    },
+    {
+      "id": "anulacao_nula",
+      "inputs": ["campo_nulo", "*"],
+      "duration": 0.0,
+      "tick_sec": 0.0,
+      "effect": "destroy_surface_restore_resource",
+      "base_dmg": 0
+    }
+  ],
+  "abilities": [
+    {
+      "id": "guerreiro_corte_falange",
+      "name": "Corte da Falange",
+      "root": "guerreiro",
+      "slot": "E",
+      "targeting": "cone_mouse",
+      "range_m": 4.2,
+      "angle_deg": 75,
+      "uses_gcd": false,
+      "lead_in_sec": 0.12,
+      "lead_out_sec": 0.18,
+      "cost": { "resource": "postura", "amount": 15 },
+      "cooldown_sec": 6.0,
+      "tags": ["Interrupt", "Threat"],
+      "item_scalers": ["poder", "ameaca_pct", "duracao_cc_pct"],
+      "effects": [
+        { "kind": "damage", "base_power": 24, "poder_coeff": 1.15, "bonus_tag_stat": "dano_aoe_pct" },
+        { "kind": "threat_mult", "value": 2.4 },
+        { "kind": "interrupt", "on_success_trigger": "on_interrupt", "stun_sec": 1.0 }
+      ],
+      "cue_id": "vfx_slash_cone_steel"
+    },
+    {
+      "id": "mago_fissura_oleo",
+      "name": "Fissura de Oleo",
+      "root": "mago",
+      "slot": "R",
+      "targeting": "ground_circle",
+      "range_m": 14.0,
+      "radius_m": 3.5,
+      "uses_gcd": true,
+      "lead_in_sec": 0.18,
+      "lead_out_sec": 0.20,
+      "cost": { "resource": "mana", "amount": 25 },
+      "cooldown_sec": 10.0,
+      "tags": ["Terrain", "AoECtrl"],
+      "item_scalers": ["poder", "raio_terreno_pct", "dano_reacao_pct", "dano_dot_pct"],
+      "effects": [
+        { "kind": "spawn_surface", "surface_type": "oleo", "duration_sec": 7.0, "slow_pct": 35, "owner_buff_trigger": "while_in_own_surface" },
+        { "kind": "damage", "base_power": 14, "poder_coeff": 0.65, "bonus_tag_stat": "dano_aoe_pct" }
+      ],
+      "cue_id": "vfx_surface_oil_pool"
+    },
+    {
+      "id": "padre_gole_desvio",
+      "name": "Gole de Desvio",
+      "root": "padre",
+      "slot": "E",
+      "targeting": "self",
+      "uses_gcd": false,
+      "lead_in_sec": 0.08,
+      "lead_out_sec": 0.10,
+      "cost": { "resource": "ki", "amount": 20 },
+      "cooldown_sec": 8.0,
+      "tags": ["Stagger", "SpikeMit"],
+      "item_scalers": ["mitigacao_pico_pct", "sustento_cura_pct"],
+      "effects": [
+        { "kind": "apply_status", "status_id": "stagger_pool", "convert_pct": 45, "duration_sec": 5.0 },
+        { "kind": "mitigation_window", "dr_pct": 12, "duration_sec": 2.5, "on_end_trigger": "on_mitigation_end" }
+      ],
+      "cue_id": "vfx_aura_jade_stagger"
+    },
+    {
+      "id": "engenheiro_morteiro_pneumatico",
+      "name": "Morteiro Pneumático",
+      "root": "construtor_ocultista",
+      "required_class_id": "engenheiro",
+      "slot": "R",
+      "targeting": "ground_circle",
+      "range_m": 12.0,
+      "radius_m": 2.4,
+      "uses_gcd": true,
+      "lead_in_sec": 0.22,
+      "lead_out_sec": 0.22,
+      "cost": { "resource": "heat_add", "amount": 22 },
+      "cooldown_sec": 9.0,
+      "tags": ["SummonSupport", "Heat", "AoECtrl"],
+      "item_scalers": ["poder", "invocacao_poder_pct", "heat_cap", "heat_cool_pct", "raio_terreno_pct"],
+      "effects": [
+        { "kind": "spawn_turret", "duration_sec": 12.0, "fire_interval_sec": 1.6, "aoe_damage_taken_mult": 0.10, "base_power": 22, "poder_coeff": 0.90 }
+      ],
+      "cue_id": "vfx_turret_deploy_steam"
+    },
+    {
+      "id": "cronista_ancora_temporal",
+      "name": "Ancora Temporal",
+      "root": "cronista_psiquico",
+      "slot": "F",
+      "targeting": "self_or_ally",
+      "range_m": 15.0,
+      "uses_gcd": false,
+      "lead_in_sec": 0.06,
+      "lead_out_sec": 0.10,
+      "cost": { "resource": "paradoxo", "amount": 35 },
+      "cooldown_sec": 24.0,
+      "tags": ["Rewind", "BurstHeal", "SpikeMit"],
+      "item_scalers": ["sustento_cura_pct", "apoio_buff_pct"],
+      "effects": [
+        { "kind": "snapshot_state", "fields": ["hp", "position"], "window_sec": 3.5, "extended_by_action": "extend_rewind_window_sec" },
+        { "kind": "auto_rewind_on_lethal", "min_hp_pct": 25 }
+      ],
+      "cue_id": "vfx_clock_anchor_cyan"
+    }
+  ]
+}

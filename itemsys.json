@@ -1,0 +1,623 @@
+{
+  "schema_meta": {
+    "id": "mmo_item_system_7_tiers",
+    "version": "1.0.0",
+    "target_engine": "Godot v4.8 (Compatibility / OpenGL 3.3)",
+    "slots": ["arma", "offhand", "elmo", "armadura", "amuleto", "anel"],
+    "backpack_grid": { "cols": 4, "rows": 5, "capacity": 20 },
+    "max_affix_tier": 6,
+    "ilvl_scale_per_level": 0.06,
+    "sell_value_ratio": 0.40,
+    "smart_drop_root_bias": 0.60,
+    "formulas": {
+      "affix_final_value": "roll(tier.min, tier.max) * (1 + ilvl_scale_per_level * (ilvl - 1)) * slot_mult",
+      "implicit_final_value": "base_implicit * (1 + 0.12 * (ilvl - 1)) * rarity.implicit_mult",
+      "market_price": "round(rarity.base_price * (1 + 0.18 * wave) * (1 + 0.08 * avg_affix_tier))",
+      "reroll_cost": "25 + 15 * rerolls_this_wave"
+    }
+  },
+  "rarities": [
+    {
+      "id": "comum",
+      "rank": 1,
+      "name": "Comum",
+      "color_hex": "#9CA3AF",
+      "bonus_lines": 0,
+      "max_prefixes": 0,
+      "max_suffixes": 0,
+      "affix_tier_min": 0,
+      "affix_tier_max": 0,
+      "affix_tier_weights": {},
+      "implicit_mult": 1.00,
+      "set_eligible": false,
+      "guaranteed_min_tier": 0,
+      "guaranteed_special_pool": null,
+      "base_price": 35
+    },
+    {
+      "id": "incomum",
+      "rank": 2,
+      "name": "Incomum",
+      "color_hex": "#22C55E",
+      "bonus_lines": 1,
+      "max_prefixes": 1,
+      "max_suffixes": 1,
+      "affix_tier_min": 1,
+      "affix_tier_max": 1,
+      "affix_tier_weights": { "1": 100 },
+      "implicit_mult": 1.10,
+      "set_eligible": true,
+      "guaranteed_min_tier": 1,
+      "guaranteed_special_pool": null,
+      "base_price": 75
+    },
+    {
+      "id": "raro",
+      "rank": 3,
+      "name": "Raro",
+      "color_hex": "#3B82F6",
+      "bonus_lines": 2,
+      "max_prefixes": 1,
+      "max_suffixes": 1,
+      "affix_tier_min": 1,
+      "affix_tier_max": 2,
+      "affix_tier_weights": { "1": 55, "2": 45 },
+      "implicit_mult": 1.20,
+      "set_eligible": true,
+      "guaranteed_min_tier": 1,
+      "guaranteed_special_pool": null,
+      "base_price": 140
+    },
+    {
+      "id": "epico",
+      "rank": 4,
+      "name": "Epico",
+      "color_hex": "#A855F7",
+      "bonus_lines": 3,
+      "max_prefixes": 2,
+      "max_suffixes": 2,
+      "affix_tier_min": 2,
+      "affix_tier_max": 3,
+      "affix_tier_weights": { "2": 50, "3": 50 },
+      "implicit_mult": 1.32,
+      "set_eligible": true,
+      "guaranteed_min_tier": 2,
+      "guaranteed_special_pool": null,
+      "base_price": 240
+    },
+    {
+      "id": "lendario",
+      "rank": 5,
+      "name": "Lendario",
+      "color_hex": "#F59E0B",
+      "bonus_lines": 4,
+      "max_prefixes": 2,
+      "max_suffixes": 2,
+      "affix_tier_min": 3,
+      "affix_tier_max": 4,
+      "affix_tier_weights": { "3": 55, "4": 45 },
+      "implicit_mult": 1.45,
+      "set_eligible": true,
+      "guaranteed_min_tier": 4,
+      "guaranteed_special_pool": null,
+      "base_price": 410
+    },
+    {
+      "id": "mitico",
+      "rank": 6,
+      "name": "Mitico",
+      "color_hex": "#EF4444",
+      "bonus_lines": 5,
+      "max_prefixes": 3,
+      "max_suffixes": 3,
+      "affix_tier_min": 4,
+      "affix_tier_max": 5,
+      "affix_tier_weights": { "4": 50, "5": 50 },
+      "implicit_mult": 1.60,
+      "set_eligible": true,
+      "guaranteed_min_tier": 5,
+      "guaranteed_special_pool": "assinatura",
+      "base_price": 680
+    },
+    {
+      "id": "ancestral",
+      "rank": 7,
+      "name": "Ancestral",
+      "color_hex": "#06B6D4",
+      "bonus_lines": 6,
+      "max_prefixes": 3,
+      "max_suffixes": 3,
+      "affix_tier_min": 5,
+      "affix_tier_max": 6,
+      "affix_tier_weights": { "5": 45, "6": 55 },
+      "implicit_mult": 1.80,
+      "set_eligible": true,
+      "guaranteed_min_tier": 6,
+      "guaranteed_special_pool": "ancestral",
+      "allow_extra_signature_roll": true,
+      "base_price": 1150
+    }
+  ],
+  "slot_multipliers": {
+    "arma": 1.25,
+    "offhand": 1.00,
+    "elmo": 0.90,
+    "armadura": 1.20,
+    "amuleto": 0.95,
+    "anel": 0.80
+  },
+  "drop_tables": {
+    "waves_0_2": { "comum": 58, "incomum": 28, "raro": 10, "epico": 3, "lendario": 1, "mitico": 0, "ancestral": 0 },
+    "waves_3_5": { "comum": 24, "incomum": 34, "raro": 24, "epico": 12, "lendario": 4.5, "mitico": 1.5, "ancestral": 0 },
+    "waves_6_9": { "comum": 8, "incomum": 18, "raro": 28, "epico": 24, "lendario": 14, "mitico": 6, "ancestral": 2 },
+    "waves_10_14": { "comum": 0, "incomum": 8, "raro": 18, "epico": 28, "lendario": 24, "mitico": 15, "ancestral": 7 },
+    "waves_15_plus": { "comum": 0, "incomum": 0, "raro": 10, "epico": 22, "lendario": 28, "mitico": 24, "ancestral": 16 },
+    "chest_normal": { "comum": 0, "incomum": 30, "raro": 35, "epico": 22, "lendario": 9, "mitico": 3.5, "ancestral": 0.5 },
+    "chest_rare": { "comum": 0, "incomum": 0, "raro": 25, "epico": 35, "lendario": 24, "mitico": 12, "ancestral": 4 },
+    "mini_boss": { "comum": 0, "incomum": 0, "raro": 15, "epico": 38, "lendario": 28, "mitico": 14, "ancestral": 5 },
+    "boss_final": { "comum": 0, "incomum": 0, "raro": 0, "epico": 20, "lendario": 35, "mitico": 28, "ancestral": 17 }
+  },
+  "sets": [
+    {
+      "id": "forja_de_ferro",
+      "name": "Forja de Ferro",
+      "root_bias": ["guerreiro", "padre"],
+      "bonus_2": { "label": "+18 Defesa", "stats": { "defesa": 18 } },
+      "bonus_4": { "label": "Mitigacoes ativas curam 8% do HP Max ao terminar", "trigger": "on_mitigation_end", "effect": "heal_pct_max_hp", "value": 0.08 }
+    },
+    {
+      "id": "eco_elemental",
+      "name": "Eco Elemental",
+      "root_bias": ["mago", "naturalista"],
+      "bonus_2": { "label": "+10% Poder Elemental", "stats": { "dano_elemental_pct": 10 } },
+      "bonus_4": { "label": "Reacoes elementais aumentam a proxima skill em +20% (5s)", "trigger": "on_element_reaction", "effect": "next_skill_mult", "value": 0.20, "duration": 5.0 }
+    },
+    {
+      "id": "vigia_da_floresta",
+      "name": "Vigia da Floresta",
+      "root_bias": ["arqueiro", "ladino"],
+      "bonus_2": { "label": "+12% Velocidade de Movimento", "stats": { "velocidade_mov_pct": 12 } },
+      "bonus_4": { "label": "Abater inimigo ou sair de combate regenera 6% HP Max", "trigger": "on_kill_or_ooc", "effect": "heal_pct_max_hp", "value": 0.06 }
+    },
+    {
+      "id": "ampulheta_quebrada",
+      "name": "Ampulheta Quebrada",
+      "root_bias": ["cronista_psiquico", "mago", "ladino"],
+      "bonus_2": { "label": "+12 Aceleracao", "stats": { "aceleracao": 12 } },
+      "bonus_4": { "label": "Ao interromper um cast, reduz 2.0s do maior cooldown ativo", "trigger": "on_interrupt", "effect": "reduce_max_cd_sec", "value": 2.0 }
+    },
+    {
+      "id": "pacto_sombrio",
+      "name": "Pacto Sombrio",
+      "root_bias": ["construtor_ocultista", "mago"],
+      "bonus_2": { "label": "+8% Chance Critica", "stats": { "chance_crit_pct": 8 } },
+      "bonus_4": { "label": "Pets ganham +25% HP e Dano (ou +12% Dano de DoT sem pet)", "trigger": "passive_aura", "effect": "pet_power_or_dot", "pet_value": 0.25, "dot_value": 0.12 }
+    }
+  ],
+  "base_items": [
+    { "id": "espada_longa", "name": "Espada Longa", "slot": "arma", "subtype": "espada", "range_tier": "melee", "implicit": { "stat": "poder", "base": 14, "unit": "flat" }, "root_bias": ["guerreiro", "padre"] },
+    { "id": "machado_pesado", "name": "Machado de Sangue", "slot": "arma", "subtype": "machado", "range_tier": "melee", "implicit": { "stat": "poder", "base": 16, "unit": "flat" }, "root_bias": ["guerreiro"] },
+    { "id": "lanca_falange", "name": "Lanca da Falange", "slot": "arma", "subtype": "lanca", "range_tier": "melee", "implicit": { "stat": "dano_burst_pct", "base": 5, "unit": "pct" }, "root_bias": ["guerreiro"] },
+    { "id": "cajado_elemental", "name": "Cajado Elemental", "slot": "arma", "subtype": "cajado", "range_tier": "long", "implicit": { "stat": "poder", "base": 13, "unit": "flat" }, "root_bias": ["mago", "naturalista"] },
+    { "id": "cetro_maldito", "name": "Cetro da Ruina", "slot": "arma", "subtype": "cetro", "range_tier": "long", "implicit": { "stat": "dano_dot_pct", "base": 6, "unit": "pct" }, "root_bias": ["mago"] },
+    { "id": "arco_recurvo", "name": "Arco Recurvo", "slot": "arma", "subtype": "arco", "range_tier": "long", "implicit": { "stat": "chance_crit_pct", "base": 4, "unit": "pct" }, "root_bias": ["arqueiro"] },
+    { "id": "alaude_tatico", "name": "Alaude de Guerra", "slot": "arma", "subtype": "instrumento", "range_tier": "mid", "implicit": { "stat": "apoio_buff_pct", "base": 6, "unit": "pct" }, "root_bias": ["arqueiro"] },
+    { "id": "adagas_gemeas", "name": "Adagas Gemeas", "slot": "arma", "subtype": "adaga", "range_tier": "melee", "implicit": { "stat": "dano_crit_pct", "base": 10, "unit": "pct" }, "root_bias": ["ladino"] },
+    { "id": "martelo_sagrado", "name": "Martelo Sagrado", "slot": "arma", "subtype": "martelo", "range_tier": "melee", "implicit": { "stat": "sustento_cura_pct", "base": 6, "unit": "pct" }, "root_bias": ["padre"] },
+    { "id": "manoplas_ki", "name": "Manoplas de Jade", "slot": "arma", "subtype": "manopla", "range_tier": "melee", "implicit": { "stat": "aceleracao", "base": 6, "unit": "flat" }, "root_bias": ["padre"] },
+    { "id": "totem_runico", "name": "Bastao Totemico", "slot": "arma", "subtype": "totem", "range_tier": "mid", "implicit": { "stat": "raio_terreno_pct", "base": 5, "unit": "pct" }, "root_bias": ["naturalista"] },
+    { "id": "cetro_pactado", "name": "Cetro do Pacto", "slot": "arma", "subtype": "invocador", "range_tier": "mid", "implicit": { "stat": "invocacao_poder_pct", "base": 8, "unit": "pct" }, "root_bias": ["construtor_ocultista"] },
+    { "id": "canhao_vapor", "name": "Canhao de Vapor", "slot": "arma", "subtype": "engenharia", "range_tier": "mid", "implicit": { "stat": "heat_cap", "base": 8, "unit": "flat" }, "root_bias": ["construtor_ocultista"] },
+    { "id": "ampulheta_cronos", "name": "Ampulheta Estelar", "slot": "arma", "subtype": "cronomancia", "range_tier": "mid", "implicit": { "stat": "aceleracao", "base": 7, "unit": "flat" }, "root_bias": ["cronista_psiquico"] },
+    { "id": "espelho_astral", "name": "Prisma Ilusorio", "slot": "arma", "subtype": "psiquico", "range_tier": "mid", "implicit": { "stat": "duracao_cc_pct", "base": 6, "unit": "pct" }, "root_bias": ["cronista_psiquico"] },
+
+    { "id": "escudo_torre", "name": "Escudo Torre", "slot": "offhand", "subtype": "escudo", "implicit": { "stat": "defesa", "base": 14, "unit": "flat" }, "root_bias": ["guerreiro", "padre"] },
+    { "id": "broquel_duelo", "name": "Broquel de Duelo", "slot": "offhand", "subtype": "broquel", "implicit": { "stat": "evasao_pct", "base": 4, "unit": "pct" }, "root_bias": ["ladino", "guerreiro"] },
+    { "id": "orbe_fluxo", "name": "Orbe de Fluxo", "slot": "offhand", "subtype": "orbe", "implicit": { "stat": "recurso_regen", "base": 2.0, "unit": "flat" }, "root_bias": ["mago", "cronista_psiquico", "naturalista"] },
+    { "id": "grimorio_pacto", "name": "Grimorio do Vinculo", "slot": "offhand", "subtype": "grimorio", "implicit": { "stat": "invocacao_poder_pct", "base": 6, "unit": "pct" }, "root_bias": ["construtor_ocultista", "mago"] },
+    { "id": "aljava_penas", "name": "Aljava Leve", "slot": "offhand", "subtype": "aljava", "implicit": { "stat": "aceleracao", "base": 5, "unit": "flat" }, "root_bias": ["arqueiro"] },
+    { "id": "frasco_alquimico", "name": "Alambique de Cinto", "slot": "offhand", "subtype": "frasco", "implicit": { "stat": "sustento_cura_pct", "base": 5, "unit": "pct" }, "root_bias": ["construtor_ocultista", "padre"] },
+
+    { "id": "elmo_placas", "name": "Elmo de Placas", "slot": "elmo", "subtype": "pesado", "implicit": { "stat": "defesa", "base": 10, "unit": "flat" }, "root_bias": ["guerreiro", "padre"] },
+    { "id": "capuz_couro", "name": "Capuz de Couro", "slot": "elmo", "subtype": "medio", "implicit": { "stat": "chance_crit_pct", "base": 3, "unit": "pct" }, "root_bias": ["arqueiro", "ladino", "naturalista"] },
+    { "id": "tiara_eter", "name": "Diadema de Eter", "slot": "elmo", "subtype": "leve", "implicit": { "stat": "recurso_max", "base": 10, "unit": "flat" }, "root_bias": ["mago", "cronista_psiquico", "construtor_ocultista"] },
+
+    { "id": "peitoral_aco", "name": "Peitoral de Aco", "slot": "armadura", "subtype": "pesado", "implicit": { "stat": "vida_max", "base": 65, "unit": "flat" }, "root_bias": ["guerreiro", "padre"] },
+    { "id": "colete_escamas", "name": "Colete de Escamas", "slot": "armadura", "subtype": "medio", "implicit": { "stat": "vida_max", "base": 45, "unit": "flat" }, "root_bias": ["arqueiro", "ladino", "naturalista"] },
+    { "id": "manto_runico", "name": "Manto Runico", "slot": "armadura", "subtype": "leve", "implicit": { "stat": "recurso_regen", "base": 2.5, "unit": "flat" }, "root_bias": ["mago", "cronista_psiquico", "construtor_ocultista"] },
+
+    { "id": "amuleto_ferro", "name": "Medalhao de Ferro", "slot": "amuleto", "subtype": "joia", "implicit": { "stat": "mitigacao_pico_pct", "base": 4, "unit": "pct" }, "root_bias": ["guerreiro", "padre", "naturalista"] },
+    { "id": "amuleto_prisma", "name": "Talismã do Prisma", "slot": "amuleto", "subtype": "joia", "implicit": { "stat": "poder", "base": 8, "unit": "flat" }, "root_bias": ["mago", "arqueiro", "ladino", "cronista_psiquico", "construtor_ocultista"] },
+
+    { "id": "anel_cadencia", "name": "Anel de Cadencia", "slot": "anel", "subtype": "anel", "implicit": { "stat": "aceleracao", "base": 4, "unit": "flat" }, "root_bias": ["arqueiro", "ladino", "cronista_psiquico", "mago"] },
+    { "id": "anel_vigor", "name": "Anel de Vigor", "slot": "anel", "subtype": "anel", "implicit": { "stat": "vida_max", "base": 30, "unit": "flat" }, "root_bias": ["guerreiro", "padre", "naturalista", "construtor_ocultista"] }
+  ],
+  "affixes": {
+    "prefixes": [
+      {
+        "id": "pref_poder",
+        "label": "+{val} Poder",
+        "stat": "poder",
+        "unit": "flat",
+        "slots": ["arma", "offhand", "elmo", "armadura", "amuleto", "anel"],
+        "root_bias": ["guerreiro", "mago", "arqueiro", "ladino", "padre", "naturalista", "construtor_ocultista", "cronista_psiquico"],
+        "tags": ["ofensivo", "core"],
+        "tiers": { "1": [4, 7], "2": [8, 12], "3": [13, 18], "4": [19, 26], "5": [27, 36], "6": [37, 48] }
+      },
+      {
+        "id": "pref_poder_pct",
+        "label": "+{val}% Poder Total",
+        "stat": "poder_pct",
+        "unit": "pct",
+        "slots": ["arma", "amuleto", "anel"],
+        "root_bias": ["mago", "arqueiro", "ladino"],
+        "tags": ["ofensivo", "escala"],
+        "tiers": { "1": [2, 3], "2": [4, 6], "3": [7, 9], "4": [10, 13], "5": [14, 18], "6": [19, 24] }
+      },
+      {
+        "id": "pref_chance_crit",
+        "label": "+{val}% Chance Critica",
+        "stat": "chance_crit_pct",
+        "unit": "pct",
+        "slots": ["arma", "elmo", "amuleto", "anel"],
+        "root_bias": ["arqueiro", "ladino", "mago"],
+        "tags": ["ofensivo", "crit"],
+        "tiers": { "1": [2, 3], "2": [3.5, 5], "3": [5.5, 7], "4": [7.5, 9.5], "5": [10, 12.5], "6": [13, 16] }
+      },
+      {
+        "id": "pref_dano_crit",
+        "label": "+{val}% Dano Critico",
+        "stat": "dano_crit_pct",
+        "unit": "pct",
+        "slots": ["arma", "offhand", "amuleto", "anel"],
+        "root_bias": ["ladino", "arqueiro", "guerreiro"],
+        "tags": ["ofensivo", "crit"],
+        "tiers": { "1": [6, 9], "2": [10, 14], "3": [15, 20], "4": [21, 27], "5": [28, 36], "6": [37, 48] }
+      },
+      {
+        "id": "pref_dano_burst",
+        "label": "+{val}% Dano em Alvo Unico (Burst)",
+        "stat": "dano_burst_pct",
+        "unit": "pct",
+        "slots": ["arma", "amuleto", "anel"],
+        "root_bias": ["ladino", "arqueiro", "padre"],
+        "tags": ["dano", "burst"],
+        "tiers": { "1": [3, 5], "2": [6, 8], "3": [9, 12], "4": [13, 17], "5": [18, 23], "6": [24, 30] }
+      },
+      {
+        "id": "pref_dano_dot",
+        "label": "+{val}% Dano Continuo (DoT/Veneno)",
+        "stat": "dano_dot_pct",
+        "unit": "pct",
+        "slots": ["arma", "offhand", "amuleto", "anel"],
+        "root_bias": ["mago", "ladino", "naturalista", "construtor_ocultista"],
+        "tags": ["dano", "dot"],
+        "tiers": { "1": [4, 6], "2": [7, 10], "3": [11, 15], "4": [16, 21], "5": [22, 28], "6": [29, 36] }
+      },
+      {
+        "id": "pref_dano_aoe",
+        "label": "+{val}% Dano em Area (AoE)",
+        "stat": "dano_aoe_pct",
+        "unit": "pct",
+        "slots": ["arma", "offhand", "elmo"],
+        "root_bias": ["mago", "guerreiro", "construtor_ocultista"],
+        "tags": ["dano", "aoe"],
+        "tiers": { "1": [3, 5], "2": [6, 8], "3": [9, 12], "4": [13, 16], "5": [17, 22], "6": [23, 29] }
+      },
+      {
+        "id": "pref_reacao_elemental",
+        "label": "+{val}% Dano de Reacoes Elementais",
+        "stat": "dano_reacao_pct",
+        "unit": "pct",
+        "slots": ["arma", "offhand", "amuleto", "anel"],
+        "root_bias": ["mago", "naturalista", "construtor_ocultista"],
+        "tags": ["elemental", "terrain"],
+        "tiers": { "1": [6, 9], "2": [10, 14], "3": [15, 20], "4": [21, 27], "5": [28, 36], "6": [37, 46] }
+      },
+      {
+        "id": "pref_recurso_max",
+        "label": "+{val} Recurso Maximo",
+        "stat": "recurso_max",
+        "unit": "flat",
+        "slots": ["elmo", "armadura", "amuleto", "offhand"],
+        "root_bias": ["mago", "cronista_psiquico", "padre", "naturalista"],
+        "tags": ["recurso", "economia"],
+        "tiers": { "1": [6, 10], "2": [11, 16], "3": [17, 23], "4": [24, 32], "5": [33, 42], "6": [43, 55] }
+      },
+      {
+        "id": "pref_recurso_regen",
+        "label": "+{val} Regen de Recurso/s",
+        "stat": "recurso_regen",
+        "unit": "flat",
+        "slots": ["offhand", "elmo", "amuleto", "anel"],
+        "root_bias": ["mago", "arqueiro", "ladino", "cronista_psiquico"],
+        "tags": ["recurso", "economia"],
+        "tiers": { "1": [0.8, 1.4], "2": [1.5, 2.3], "3": [2.4, 3.4], "4": [3.5, 4.7], "5": [4.8, 6.2], "6": [6.3, 8.0] }
+      },
+      {
+        "id": "pref_eixo_sustento",
+        "label": "+{val}% Cura e HoT Realizados",
+        "stat": "sustento_cura_pct",
+        "unit": "pct",
+        "slots": ["arma", "offhand", "elmo", "amuleto"],
+        "root_bias": ["padre", "naturalista", "mago", "cronista_psiquico"],
+        "tags": ["sustento", "hot", "heal"],
+        "tiers": { "1": [4, 6], "2": [7, 10], "3": [11, 15], "4": [16, 21], "5": [22, 28], "6": [29, 36] }
+      },
+      {
+        "id": "pref_eixo_apoio",
+        "label": "+{val}% Efeito e Duracao de Buffs",
+        "stat": "apoio_buff_pct",
+        "unit": "pct",
+        "slots": ["arma", "offhand", "amuleto", "anel"],
+        "root_bias": ["arqueiro", "cronista_psiquico", "padre", "naturalista"],
+        "tags": ["apoio", "buff"],
+        "tiers": { "1": [3, 5], "2": [6, 9], "3": [10, 13], "4": [14, 18], "5": [19, 24], "6": [25, 32] }
+      },
+      {
+        "id": "pref_eixo_invocacao",
+        "label": "+{val}% HP e Dano de Invocacoes",
+        "stat": "invocacao_poder_pct",
+        "unit": "pct",
+        "slots": ["arma", "offhand", "armadura", "amuleto", "anel"],
+        "root_bias": ["construtor_ocultista", "arqueiro", "naturalista"],
+        "tags": ["invocacao", "pet"],
+        "tiers": { "1": [5, 8], "2": [9, 13], "3": [14, 19], "4": [20, 26], "5": [27, 34], "6": [35, 45] }
+      },
+      {
+        "id": "pref_heat_cap",
+        "label": "+{val} Limiar de Calor (Heat)",
+        "stat": "heat_cap",
+        "unit": "flat",
+        "slots": ["arma", "offhand", "armadura"],
+        "root_bias": ["construtor_ocultista"],
+        "required_class_ids": ["engenheiro"],
+        "tags": ["heat", "assinatura"],
+        "tiers": { "1": [5, 8], "2": [9, 12], "3": [13, 17], "4": [18, 22], "5": [23, 28], "6": [29, 36] }
+      }
+    ],
+    "suffixes": [
+      {
+        "id": "suf_vida_max",
+        "label": "+{val} Vida Maxima",
+        "stat": "vida_max",
+        "unit": "flat",
+        "slots": ["elmo", "armadura", "offhand", "amuleto", "anel"],
+        "root_bias": ["guerreiro", "padre", "naturalista", "construtor_ocultista"],
+        "tags": ["defensivo", "core"],
+        "tiers": { "1": [20, 35], "2": [36, 58], "3": [59, 88], "4": [89, 128], "5": [129, 180], "6": [181, 250] }
+      },
+      {
+        "id": "suf_defesa",
+        "label": "+{val} Defesa",
+        "stat": "defesa",
+        "unit": "flat",
+        "slots": ["elmo", "armadura", "offhand", "anel"],
+        "root_bias": ["guerreiro", "padre", "naturalista"],
+        "tags": ["defensivo", "core"],
+        "tiers": { "1": [5, 9], "2": [10, 16], "3": [17, 25], "4": [26, 36], "5": [37, 50], "6": [51, 68] }
+      },
+      {
+        "id": "suf_aceleracao",
+        "label": "+{val} Aceleracao (Haste / CDR)",
+        "stat": "aceleracao",
+        "unit": "flat",
+        "slots": ["arma", "offhand", "elmo", "amuleto", "anel"],
+        "root_bias": ["cronista_psiquico", "mago", "arqueiro", "ladino"],
+        "tags": ["ritmo", "core"],
+        "tiers": { "1": [3, 5], "2": [6, 9], "3": [10, 14], "4": [15, 20], "5": [21, 27], "6": [28, 36] }
+      },
+      {
+        "id": "suf_velocidade_mov",
+        "label": "+{val}% Velocidade de Movimento",
+        "stat": "velocidade_mov_pct",
+        "unit": "pct",
+        "slots": ["armadura", "elmo", "amuleto", "anel"],
+        "root_bias": ["arqueiro", "ladino", "naturalista"],
+        "tags": ["mobilidade", "cadencia"],
+        "tiers": { "1": [2, 3], "2": [3.5, 5], "3": [5.5, 7], "4": [7.5, 9.5], "5": [10, 12.5], "6": [13, 16] }
+      },
+      {
+        "id": "suf_reducao_custo",
+        "label": "-{val}% Custo de Habilidades",
+        "stat": "reducao_custo_pct",
+        "unit": "pct",
+        "slots": ["offhand", "elmo", "amuleto", "anel"],
+        "root_bias": ["mago", "padre", "cronista_psiquico"],
+        "tags": ["economia", "recurso"],
+        "tiers": { "1": [2, 3], "2": [4, 5], "3": [6, 8], "4": [9, 11], "5": [12, 15], "6": [16, 20] }
+      },
+      {
+        "id": "suf_evasao",
+        "label": "+{val}% Evasao",
+        "stat": "evasao_pct",
+        "unit": "pct",
+        "slots": ["offhand", "armadura", "elmo", "anel"],
+        "root_bias": ["ladino", "arqueiro", "padre"],
+        "tags": ["frente", "evasion"],
+        "tiers": { "1": [1.5, 2.5], "2": [3, 4.5], "3": [5, 6.5], "4": [7, 9], "5": [9.5, 11.5], "6": [12, 15] }
+      },
+      {
+        "id": "suf_roubo_vida",
+        "label": "+{val}% Roubo de Vida",
+        "stat": "roubo_vida_pct",
+        "unit": "pct",
+        "slots": ["arma", "amuleto", "anel"],
+        "root_bias": ["guerreiro", "ladino", "mago"],
+        "tags": ["sustento", "risco"],
+        "tiers": { "1": [1, 1.5], "2": [2, 2.5], "3": [3, 4], "4": [4.5, 5.5], "5": [6, 7.5], "6": [8, 10] }
+      },
+      {
+        "id": "suf_ameaca",
+        "label": "+{val}% Geracao de Ameaca (Threat)",
+        "stat": "ameaca_pct",
+        "unit": "pct",
+        "slots": ["arma", "offhand", "armadura", "elmo"],
+        "root_bias": ["guerreiro", "padre", "naturalista"],
+        "tags": ["frente", "threat"],
+        "tiers": { "1": [6, 10], "2": [11, 16], "3": [17, 24], "4": [25, 34], "5": [35, 46], "6": [47, 60] }
+      },
+      {
+        "id": "suf_mitigacao_pico",
+        "label": "+{val}% Reducao contra Picos (SpikeMit)",
+        "stat": "mitigacao_pico_pct",
+        "unit": "pct",
+        "slots": ["offhand", "armadura", "elmo", "amuleto"],
+        "root_bias": ["guerreiro", "padre", "naturalista", "cronista_psiquico"],
+        "tags": ["frente", "spikemit"],
+        "tiers": { "1": [2, 3], "2": [3.5, 5], "3": [5.5, 7], "4": [7.5, 9.5], "5": [10, 12.5], "6": [13, 16] }
+      },
+      {
+        "id": "suf_duracao_cc",
+        "label": "+{val}% Duracao de CC / Quebra de Postura",
+        "stat": "duracao_cc_pct",
+        "unit": "pct",
+        "slots": ["arma", "offhand", "elmo", "amuleto", "anel"],
+        "root_bias": ["cronista_psiquico", "mago", "ladino", "guerreiro"],
+        "tags": ["controle", "interrupt"],
+        "tiers": { "1": [4, 6], "2": [7, 10], "3": [11, 15], "4": [16, 21], "5": [22, 28], "6": [29, 36] }
+      },
+      {
+        "id": "suf_raio_terreno",
+        "label": "+{val}% Raio de Superficies e AoE",
+        "stat": "raio_terreno_pct",
+        "unit": "pct",
+        "slots": ["arma", "offhand", "amuleto"],
+        "root_bias": ["mago", "naturalista", "arqueiro", "construtor_ocultista"],
+        "tags": ["terrain", "aoe"],
+        "tiers": { "1": [3, 4.5], "2": [5, 7], "3": [7.5, 10], "4": [10.5, 13.5], "5": [14, 17.5], "6": [18, 22] }
+      },
+      {
+        "id": "suf_dissipacao_heat",
+        "label": "+{val}% Dissipacao de Calor (Heat)",
+        "stat": "heat_cool_pct",
+        "unit": "pct",
+        "slots": ["offhand", "elmo", "armadura", "anel"],
+        "root_bias": ["construtor_ocultista"],
+        "required_class_ids": ["engenheiro"],
+        "tags": ["heat", "assinatura"],
+        "tiers": { "1": [5, 8], "2": [9, 13], "3": [14, 19], "4": [20, 26], "5": [27, 34], "6": [35, 44] }
+      }
+    ],
+    "signature_pool": [
+      {
+        "id": "sig_interrupt_cdr",
+        "label": "Interromper um cast reduz cooldowns ativos em {val}s",
+        "trigger": "on_interrupt",
+        "action": "reduce_all_cd_sec",
+        "unit": "sec",
+        "slots": ["arma", "offhand", "elmo", "amuleto"],
+        "tiers": { "4": [0.8, 1.1], "5": [1.2, 1.6], "6": [1.7, 2.2] }
+      },
+      {
+        "id": "sig_reaction_resource",
+        "label": "Reacoes elementais restauram +{val} de recurso",
+        "trigger": "on_element_reaction",
+        "action": "restore_resource",
+        "unit": "flat",
+        "slots": ["arma", "offhand", "amuleto", "anel"],
+        "tiers": { "4": [6, 8], "5": [9, 12], "6": [13, 17] }
+      },
+      {
+        "id": "sig_purge_shield",
+        "label": "Purge ou Dispell gera escudo de {val}% do HP Max (4s)",
+        "trigger": "on_purge_or_dispell",
+        "action": "grant_shield_pct_hp",
+        "unit": "pct",
+        "slots": ["offhand", "armadura", "amuleto"],
+        "tiers": { "4": [6, 8], "5": [9, 12], "6": [13, 16] }
+      },
+      {
+        "id": "sig_pet_revive_cdr",
+        "label": "Reduz custo/recarga de reerguer Pet caido em {val}%",
+        "trigger": "passive",
+        "action": "pet_revive_discount_pct",
+        "unit": "pct",
+        "slots": ["arma", "offhand", "armadura", "amuleto"],
+        "root_bias": ["construtor_ocultista", "arqueiro"],
+        "tiers": { "4": [18, 24], "5": [25, 32], "6": [33, 42] }
+      },
+      {
+        "id": "sig_rewind_window",
+        "label": "Janela temporal de Rewind e cura pos-pico +{val}s",
+        "trigger": "passive",
+        "action": "extend_rewind_window_sec",
+        "unit": "sec",
+        "slots": ["arma", "offhand", "amuleto", "anel"],
+        "root_bias": ["cronista_psiquico"],
+        "tiers": { "4": [0.8, 1.1], "5": [1.2, 1.6], "6": [1.7, 2.2] }
+      },
+      {
+        "id": "sig_stagger_cleanse",
+        "label": "Atenua divida de Stagger em +{val}% mais rapido",
+        "trigger": "passive",
+        "action": "stagger_decay_pct",
+        "unit": "pct",
+        "slots": ["offhand", "armadura", "elmo", "amuleto"],
+        "root_bias": ["padre"],
+        "tiers": { "4": [10, 14], "5": [15, 20], "6": [21, 28] }
+      },
+      {
+        "id": "sig_poca_fluxo_extra",
+        "label": "Pisar na propria superficie de terreno da +{val}% Aceleracao",
+        "trigger": "while_in_own_surface",
+        "action": "bonus_haste_pct",
+        "unit": "pct",
+        "slots": ["arma", "offhand", "elmo", "anel"],
+        "root_bias": ["mago", "naturalista"],
+        "tiers": { "4": [8, 11], "5": [12, 16], "6": [17, 22] }
+      }
+    ],
+    "ancestral_pool": [
+      {
+        "id": "anc_glass_cannon",
+        "label": "+{val}% Dano Final, mas -{pen}% Defesa",
+        "kind": "risk_reward",
+        "positive_stat": "dano_final_pct",
+        "negative_stat": "defesa_pct",
+        "slots": ["arma", "amuleto", "anel"],
+        "tiers": { "5": [16, 20], "6": [21, 28] },
+        "penalty_tiers": { "5": [8, 10], "6": [11, 14] }
+      },
+      {
+        "id": "anc_iron_bastion",
+        "label": "-{val}% Dano Recebido Final, mas -{pen}% Velocidade de Movimento",
+        "kind": "risk_reward",
+        "positive_stat": "dano_recebido_red_pct",
+        "negative_stat": "velocidade_mov_pct",
+        "slots": ["armadura", "offhand", "elmo"],
+        "tiers": { "5": [10, 13], "6": [14, 18] },
+        "penalty_tiers": { "5": [6, 8], "6": [9, 12] }
+      },
+      {
+        "id": "anc_arcane_overload",
+        "label": "+{val} Aceleracao, mas +{pen}% Custo de Habilidades",
+        "kind": "risk_reward",
+        "positive_stat": "aceleracao",
+        "negative_stat": "custo_recurso_pct",
+        "slots": ["arma", "offhand", "elmo", "amuleto"],
+        "tiers": { "5": [22, 28], "6": [29, 38] },
+        "penalty_tiers": { "5": [12, 15], "6": [16, 20] }
+      },
+      {
+        "id": "anc_blood_pact",
+        "label": "+{val}% Roubo de Vida e Poder, mas -{pen}% Cura Externa Recebida",
+        "kind": "risk_reward",
+        "positive_stat": "roubo_e_poder_pct",
+        "negative_stat": "cura_recebida_pct",
+        "slots": ["arma", "armadura", "amuleto", "anel"],
+        "tiers": { "5": [10, 14], "6": [15, 20] },
+        "penalty_tiers": { "5": [18, 22], "6": [23, 30] }
+      },
+      {
+        "id": "anc_all_axes_echo",
+        "label": "Eco Primordial: +{val}% em Poder, Defesa, Vida Max e Aceleracao",
+        "kind": "master",
+        "positive_stat": "todos_atributos_base_pct",
+        "negative_stat": null,
+        "slots": ["arma", "offhand", "elmo", "armadura", "amuleto", "anel"],
+        "tiers": { "5": [8, 11], "6": [12, 16] }
+      }
+    ]
+  }
+}

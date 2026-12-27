@@ -1,7 +1,8 @@
 extends Node
 
-## Autoload: holds current run state, selected build, progression, gold, and balance telemetry.
+## Autoload: holds current run state, selected 8-20-60 build, progression, gold, and telemetry.
 
+var selected_root_id: String = "mago"
 var selected_class_id: String = "elementalista"
 var selected_spec_id: String = "arquiteto_superficies"
 
@@ -20,6 +21,7 @@ var total_kills: int = 0
 
 var equipment_bonuses: Dictionary = {}
 var set_bonuses: Dictionary = {}
+var active_special_affixes: Array[Dictionary] = []
 
 
 func reset_run() -> void:
@@ -36,6 +38,7 @@ func reset_run() -> void:
 	total_kills = 0
 	equipment_bonuses.clear()
 	set_bonuses.clear()
+	active_special_affixes.clear()
 	EventBus.gold_changed.emit(gold)
 	EventBus.exp_changed.emit(level, exp, CombatMath.xp_for_level(level))
 
@@ -83,19 +86,26 @@ func get_computed_player_stats() -> Dictionary:
 	critico += float(mods.get("critico_flat", 0.0))
 	aceleracao += float(mods.get("aceleracao_flat", 0.0))
 
-	vida_max += float(equipment_bonuses.get("vida_max", 0.0))
-	poder += float(equipment_bonuses.get("poder", 0.0))
-	defesa += float(equipment_bonuses.get("defesa", 0.0))
-	critico += float(equipment_bonuses.get("critico", 0.0))
-	aceleracao += float(equipment_bonuses.get("aceleracao", 0.0))
+	var all_pct := float(equipment_bonuses.get("todos_atributos_base_pct", 0.0)) / 100.0
+	vida_max = (vida_max + float(equipment_bonuses.get("vida_max", 0.0))) * (1.0 + all_pct)
+	poder = (poder + float(equipment_bonuses.get("poder", 0.0))) * (1.0 + float(equipment_bonuses.get("poder_pct", 0.0)) / 100.0 + all_pct)
+	defesa = (defesa + float(equipment_bonuses.get("defesa", 0.0))) * (1.0 - float(equipment_bonuses.get("defesa_pct_penalty", 0.0)) / 100.0 + all_pct)
+	critico += float(equipment_bonuses.get("critico", 0.0)) + float(equipment_bonuses.get("chance_crit_pct", 0.0))
+	aceleracao = (aceleracao + float(equipment_bonuses.get("aceleracao", 0.0))) * (1.0 + all_pct)
+	velocidade *= (1.0 + float(equipment_bonuses.get("velocidade_mov_pct", 0.0)) / 100.0)
 	velocidade += float(equipment_bonuses.get("velocidade", 0.0))
 
 	return {
-		"vida_max": vida_max,
-		"poder": poder,
-		"defesa": defesa,
+		"vida_max": maxf(50.0, vida_max),
+		"poder": maxf(5.0, poder),
+		"defesa": maxf(0.0, defesa),
 		"critico": critico,
-		"aceleracao": aceleracao,
-		"velocidade": velocidade,
-		"raio_superficie_pct": float(mods.get("raio_superficie_pct", 0.0))
+		"aceleracao": maxf(0.0, aceleracao),
+		"velocidade": maxf(2.5, velocidade),
+		"raio_superficie_pct": float(mods.get("raio_superficie_pct", 0.0)) + float(equipment_bonuses.get("raio_terreno_pct", 0.0)) / 100.0,
+		"dano_final_pct": float(equipment_bonuses.get("dano_final_pct", 0.0)),
+		"reducao_custo_pct": float(equipment_bonuses.get("reducao_custo_pct", 0.0)),
+		"custo_recurso_pct": float(equipment_bonuses.get("custo_recurso_pct", 0.0)),
+		"recurso_max_bonus": float(equipment_bonuses.get("recurso_max", 0.0)),
+		"recurso_regen_bonus": float(equipment_bonuses.get("recurso_regen", 0.0))
 	}
