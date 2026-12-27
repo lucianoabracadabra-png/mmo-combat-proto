@@ -39,11 +39,28 @@ func start_next_wave() -> void:
 		for _i in range(cnt):
 			_pending_spawns.append(m_id)
 
+	if GameState.current_wave > 10:
+		_pending_spawns = _compose_endless(GameState.current_wave)
 	_alive_count = _pending_spawns.size()
 	_telegraph_timer = 2.0
 	_spawning_active = true
 	EventBus.wave_started.emit(GameState.current_wave)
 	EventBus.status_message.emit("Onda %d iniciando em 2.0s!" % GameState.current_wave)
+
+
+## Depois da onda 10, sorteia inimigos dentro de um orçamento de ameaça crescente.
+func _compose_endless(wave: int) -> Array[String]:
+	var costs := {"enxame": 1, "batedor_toxico": 2, "conjurador": 3, "brutamontes": 3, "totemista": 3, "elite_blindado": 6}
+	var budget := 24 + (wave - 10) * 3
+	var out: Array[String] = []
+	if wave % 5 == 0:
+		out.append("mini_boss")
+		budget -= 12
+	while budget > 0:
+		var id: String = costs.keys().pick_random()
+		out.append(id)
+		budget -= int(costs[id])
+	return out
 
 
 func _process(delta: float) -> void:

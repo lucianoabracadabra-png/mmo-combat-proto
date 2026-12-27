@@ -27,6 +27,16 @@ var _pitch: float = -32.0
 var _orbiting: bool = false
 var _rewind_history: Array[Dictionary] = []
 var _rewind_timer: float = 0.0
+var resource_mode: String = "spend"
+var shield: float = 0.0
+var _shield_timer: float = 0.0
+var _buffs: Dictionary = {} # nome -> {value, left}
+var _overheat_timer: float = 0.0
+var _stagger_pool: float = 0.0
+var _hot_tick: float = 0.0
+var _next_skill_bonus: float = 0.0
+var _next_skill_timer: float = 0.0
+var _dead: bool = false
 
 @onready var cam_pivot: Node3D = $CamPivot
 @onready var spring_arm: SpringArm3D = $CamPivot/SpringArm3D
@@ -48,7 +58,8 @@ func _load_build_from_state() -> void:
 	var sp := DataDB.get_spec(GameState.selected_spec_id)
 	resource_name = str(cls.get("resource_name", "Recurso"))
 	max_resource = float(cls.get("resource_max", 100.0))
-	resource = max_resource
+	resource_mode = str(cls.get("resource_mode", "spend"))
+	resource = 0.0 if resource_mode == "heat" else max_resource
 	resource_regen = float(cls.get("resource_regen", 8.0))
 	attack_range = float(cls.get("range", 18.0))
 	basic_attack_id = str(cls.get("basic_attack_id", "dardo_arcano"))
@@ -63,16 +74,22 @@ func _load_build_from_state() -> void:
 
 func recalculate_vitals(reset_to_full: bool = false) -> void:
 	var stats := GameState.get_computed_player_stats()
+	var old_max := max_hp
 	max_hp = float(stats.get("vida_max", 180.0))
+	max_resource = float(DataDB.get_class_data(GameState.selected_class_id).get("resource_max", 100.0)) + float(stats.get("recurso_max_bonus", 0.0))
+	if resource_mode == "heat":
+		max_resource += float(stats.get("heat_cap", 0.0))
 	if reset_to_full:
 		hp = max_hp
 	else:
-		hp = minf(hp, max_hp)
+		hp = minf(max_hp, hp + maxf(0.0, max_hp - old_max))
 	_emit_vitals()
 
 
 func _spawn_pet_if_needed() -> void:
-	if GameState.selected_class_id == "invocador" or GameState.selected_spec_id == "fera_alfa":
+	var cls := DataDB.get_class_data(GameState.selected_class_id)
+	var sp := DataDB.get_spec(GameState.selected_spec_id)
+	if bool(cls.get("has_pet", false)) or bool(sp.get("has_pet", false)):
 		var pet := PET_SCENE.instantiate()
 		pet.set("owner_player", self)
 		get_parent().call_deferred("add_child", pet)
@@ -164,9 +181,9 @@ func _physics_process(delta: float) -> void:
 		_mitigation_timer -= dt
 		if _mitigation_timer <= 0.0:
 			active_mitigation = 0.0
+			EventBus.on_mitigation_end.emit(self)
 
-	# Resource passive regen
-	gain_resource(resource_regen * dt)
+	_process_buffs(dt)
 
 	# Rewind 4s circular history
 	_rewind_timer += dt
@@ -186,7 +203,10 @@ func _physics_process(delta: float) -> void:
 		move_vec = move_vec.normalized()
 
 	var stats := GameState.get_computed_player_stats()
-	var speed := float(stats.get("velocidade", 6.8))
+	var speed := float(stats.get("velocidade", 6.8)) * (1.0 + buff_value("speed_pct"))
+	if skill_exec.is_casting and move_vec.length_squared() > 0.01:
+		if not bool(DataDB.get_skill(skill_exec.cast_skill_id).get("cast_while_moving", false)):
+			skill_exec.cancel_cast()
 	velocity.x = move_vec.x * speed
 	velocity.z = move_vec.z * speed
 	if not is_on_floor():
@@ -218,6 +238,108 @@ func _try_basic_attack() -> void:
 		skill_exec.try_cast(basic_attack_id, target)
 
 
+## Usado também pelos botões da barra de habilidades. Índice 4 = assinatura.
+func use_slot(index: int) -> void:
+	if index < skill_ids.size():
+		_trigger_skill(skill_ids[index])
+	elif index == 4 and not signature_skill_id.is_empty():
+		_trigger_skill(signature_skill_id)
+
+
+func can_pay(cost: float) -> bool:
+	if resource_mode == "heat":
+		return cost <= 0.0 or _overheat_timer <= 0.0
+	return resource >= cost
+
+
+func pay(cost: float) -> void:
+	if resource_mode != "heat":
+		spend_resource(cost)
+		return
+	resource = minf(max_resource, resource + cost)
+	if resource >= max_resource and cost > 0.0:
+		_overheat_timer = 4.0
+		EventBus.show_floating_text.emit(global_position + Vector3(0, 2.2, 0), "SOBREAQUECEU!", Color(1.0, 0.45, 0.1))
+	_emit_vitals()
+
+
+func add_buff(key: String, value: float, duration: float) -> void:
+	_buffs[key] = {"value": value, "left": duration}
+	GameState.combat_buffs[key] = value
+
+
+func buff_value(key: String) -> float:
+	return float(GameState.combat_buffs.get(key, 0.0))
+
+
+func add_shield(amount: float, duration: float) -> void:
+	shield = maxf(shield, amount)
+	_shield_timer = duration
+	EventBus.show_floating_text.emit(global_position + Vector3(0, 2.0, 0), "Escudo %d" % int(amount), Color(0.6, 0.85, 1.0))
+
+
+func set_next_skill_bonus(bonus: float, duration: float) -> void:
+	_next_skill_bonus = bonus
+	_next_skill_timer = duration
+
+
+func consume_next_skill_mult() -> float:
+	var mult := 1.0 + _next_skill_bonus
+	_next_skill_bonus = 0.0
+	return mult
+
+
+func dash_near(pt: Vector3) -> void:
+	var dir := Vector3(pt.x - global_position.x, 0.0, pt.z - global_position.z)
+	if dir.length() > 1.6:
+		dash_to_point(global_position + dir.normalized() * (dir.length() - 1.4))
+
+
+func _process_buffs(dt: float) -> void:
+	for key in _buffs.keys():
+		_buffs[key]["left"] -= dt
+		if _buffs[key]["left"] <= 0.0:
+			_buffs.erase(key)
+			GameState.combat_buffs.erase(key)
+	_next_skill_timer -= dt
+	if _next_skill_timer <= 0.0:
+		_next_skill_bonus = 0.0
+	if _shield_timer > 0.0:
+		_shield_timer -= dt
+		if _shield_timer <= 0.0:
+			shield = 0.0
+	var stats := GameState.get_computed_player_stats()
+	var regen := resource_regen + float(stats.get("recurso_regen_bonus", 0.0)) + buff_value("regen")
+	if resource_mode == "heat":
+		_overheat_timer = maxf(0.0, _overheat_timer - dt)
+		var cooling := regen * (1.0 + float(stats.get("heat_cool_pct", 0.0)) / 100.0)
+		var before := resource
+		resource = maxf(0.0, resource - cooling * dt)
+		if resource != before:
+			_emit_vitals()
+	else:
+		gain_resource(regen * dt)
+	_hot_tick += dt
+	if _hot_tick >= 0.5:
+		_hot_tick -= 0.5
+		if buff_value("hot") > 0.0 and hp < max_hp:
+			heal(buff_value("hot") * 0.5)
+		if _stagger_pool > 0.0:
+			var chunk := minf(_stagger_pool, maxf(2.0, _stagger_pool * 0.18))
+			_stagger_pool -= chunk
+			_lose_hp(chunk)
+
+
+func _lose_hp(amount: float) -> void:
+	if _dead:
+		return
+	hp = maxf(0.0, hp - amount)
+	_emit_vitals()
+	if hp <= 0.0:
+		_dead = true
+		EventBus.run_defeat.emit(GameState.current_wave)
+
+
 func get_current_target() -> Node3D:
 	return targeting.current_target
 
@@ -233,7 +355,9 @@ func spend_resource(amt: float) -> void:
 
 func gain_resource(amt: float) -> void:
 	var prev := resource
-	resource = minf(max_resource, resource + amt)
+	if resource_mode == "heat":
+		amt = -absf(amt)
+	resource = clampf(resource + amt, 0.0, max_resource)
 	if absf(resource - prev) > 0.05:
 		_emit_vitals()
 
@@ -244,26 +368,45 @@ func apply_active_mitigation(pct: float, dur: float) -> void:
 
 
 func heal(amount: float) -> void:
+	amount *= 1.0 + float(GameState.get_computed_player_stats().get("sustento_cura_pct", 0.0)) / 100.0
 	hp = minf(max_hp, hp + amount)
 	GameState.total_healing_done += amount
 	EventBus.show_floating_text.emit(global_position + Vector3(0, 1.8, 0), "+%d" % int(round(amount)), Color(0.3, 1.0, 0.45))
 	_emit_vitals()
 
 
-func take_damage(amount: float, _source: Node = null, _element: String = "FISICO", _is_crit: bool = false) -> void:
+func take_damage(amount: float, source: Node = null, _element: String = "FISICO", _is_crit: bool = false) -> void:
+	if _dead:
+		return
 	var stats := GameState.get_computed_player_stats()
+	var evasion := float(stats.get("evasao_pct", 0.0)) / 100.0 + buff_value("evasion")
+	if randf() < minf(evasion, 0.75):
+		EventBus.show_floating_text.emit(global_position + Vector3(0, 1.8, 0), "ESQUIVA", Color(0.8, 0.9, 1.0))
+		return
 	var def_red := CombatMath.compute_defense_mitigation(float(stats.get("defesa", 20.0)), maxi(1, GameState.current_wave))
-	var final_dmg := maxf(1.0, amount * (1.0 - def_red) * (1.0 - active_mitigation))
-	hp = maxf(0.0, hp - final_dmg)
+	var item_red := float(stats.get("dano_recebido_red_pct", 0.0)) / 100.0
+	if amount > max_hp * 0.15:
+		item_red += float(stats.get("mitigacao_pico_pct", 0.0)) / 100.0
+	var final_dmg := maxf(1.0, amount * (1.0 - def_red) * (1.0 - active_mitigation) * (1.0 - minf(item_red, 0.6)))
+	var absorbed := minf(shield, final_dmg)
+	shield -= absorbed
+	final_dmg -= absorbed
+	if buff_value("stagger") > 0.0:
+		var delayed := final_dmg * minf(buff_value("stagger"), 0.8)
+		_stagger_pool += delayed
+		final_dmg -= delayed
+	if buff_value("thorns") > 0.0 and source != null and source.is_in_group(&"enemies"):
+		source.take_damage(amount * buff_value("thorns"), self, "FISICO", false)
+	if final_dmg <= 0.0:
+		return
 	EventBus.show_floating_text.emit(global_position + Vector3(0, 1.8, 0), "-%d" % int(round(final_dmg)), Color(1.0, 0.3, 0.3))
-	_emit_vitals()
-	if hp <= 0.0:
-		EventBus.run_defeat.emit(GameState.current_wave)
+	_lose_hp(final_dmg)
 
 
 func trigger_rewind() -> void:
 	if _rewind_history.is_empty():
 		return
+	_stagger_pool = 0.0
 	var snap: Dictionary = _rewind_history[0]
 	global_position = snap["pos"]
 	hp = maxf(hp, float(snap["hp"]))

@@ -80,6 +80,12 @@ func _on_spec_selected(idx: int) -> void:
 		int(axes.get("controle", 0)), int(axes.get("apoio", 0)), int(axes.get("invocacao", 0)),
 		str(sp.get("combat_identity", ""))
 	]
+	var names: Array[String] = []
+	for skill_id in cls.get("skill_ids", []):
+		names.append(str(DataDB.get_skill(skill_id).get("name", skill_id)))
+	var signature := DataDB.get_skill(str(DataDB.get_spec(GameState.selected_spec_id).get("signature_skill_id", "")))
+	info_label.text += "\n\nHabilidades: %s\n[5] %s: %s" % [", ".join(names), signature.get("name", ""), signature.get("description", "")]
+	info_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 
 func _on_play_pressed() -> void:

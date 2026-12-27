@@ -1,85 +1,560 @@
 {
-  "version": "1.0.0",
-  "roots": [
-	{ "id": "guerreiro", "name": "Guerreiro", "primary_stat": "defesa" },
-	{ "id": "mago", "name": "Mago", "primary_stat": "poder" },
-	{ "id": "arqueiro", "name": "Arqueiro", "primary_stat": "poder" },
-	{ "id": "construtor", "name": "Construtor", "primary_stat": "poder" },
-	{ "id": "cronista", "name": "Cronista", "primary_stat": "aceleracao" },
-	{ "id": "devoto", "name": "Devoto", "primary_stat": "vida_max" },
-	{ "id": "naturalista", "name": "Naturalista", "primary_stat": "poder" },
-	{ "id": "engenhoqueiro", "name": "Engenhoqueiro", "primary_stat": "aceleracao" }
-  ],
-  "classes": {
-	"cavaleiro": {
-	  "id": "cavaleiro",
-	  "root_id": "guerreiro",
-	  "name": "Cavaleiro",
-	  "role": "Vanguarda / Tanque",
-	  "resource_name": "Postura",
-	  "resource_max": 100.0,
-	  "resource_regen": 6.0,
-	  "range": 4.2,
-	  "base_stats": { "vida_max": 260, "poder": 22, "defesa": 45, "critico": 8, "aceleracao": 5, "velocidade": 6.8 },
-	  "basic_attack_id": "golpe_escudo_basico",
-	  "skill_ids": ["corte_ameaca", "escudo_ancora", "quebra_cast", "investida_heroica"],
-	  "playable_mvp": true
-	},
-	"elementalista": {
-	  "id": "elementalista",
-	  "root_id": "mago",
-	  "name": "Elementalista",
-	  "role": "Conjurador Elemental",
-	  "resource_name": "Fluxo",
-	  "resource_max": 100.0,
-	  "resource_regen": 8.0,
-	  "range": 18.0,
-	  "base_stats": { "vida_max": 165, "poder": 36, "defesa": 16, "critico": 12, "aceleracao": 14, "velocidade": 6.5 },
-	  "basic_attack_id": "dardo_arcano",
-	  "skill_ids": ["poca_arcana", "descarga_raio", "bola_fogo", "lanca_gelo"],
-	  "playable_mvp": true
-	},
-	"cacador": {
-	  "id": "cacador",
-	  "root_id": "arqueiro",
-	  "name": "Caçador",
-	  "role": "Atirador / Armadilhas",
-	  "resource_name": "Foco",
-	  "resource_max": 100.0,
-	  "resource_regen": 12.0,
-	  "range": 18.0,
-	  "base_stats": { "vida_max": 180, "poder": 34, "defesa": 20, "critico": 18, "aceleracao": 12, "velocidade": 7.4 },
-	  "basic_attack_id": "flecha_rapida",
-	  "skill_ids": ["tiro_marcado", "frasco_veneno", "salto_evasivo", "chuva_flechas"],
-	  "playable_mvp": true
-	},
-	"invocador": {
-	  "id": "invocador",
-	  "root_id": "construtor",
-	  "name": "Invocador",
-	  "role": "Corpo Duplo / Pet",
-	  "resource_name": "Vínculo",
-	  "resource_max": 100.0,
-	  "resource_regen": 9.0,
-	  "range": 14.0,
-	  "base_stats": { "vida_max": 190, "poder": 30, "defesa": 24, "critico": 10, "aceleracao": 10, "velocidade": 6.6 },
-	  "basic_attack_id": "pulso_vinculo",
-	  "skill_ids": ["comando_atacar", "escudo_vinculo", "explosao_sombria", "curar_construto"],
-	  "playable_mvp": true
-	},
-	"tecelao_tempo": {
-	  "id": "tecelao_tempo",
-	  "root_id": "cronista",
-	  "name": "Tecelão do Tempo",
-	  "role": "Controle Temporal / Suporte",
-	  "resource_name": "Paradoxo",
-	  "resource_max": 100.0,
-	  "resource_regen": 10.0,
-	  "range": 14.0,
-	  "base_stats": { "vida_max": 185, "poder": 28, "defesa": 22, "critico": 10, "aceleracao": 22, "velocidade": 6.8 },
-	  "basic_attack_id": "agulha_temporal",
-	  "skill_ids": ["marca_entropia", "campo_nulo", "pulso_aceleracao", "estase_paradoxo"],
-	  "playable_mvp": true
+	"roots": [
+		{
+			"id": "guerreiro",
+			"name": "Guerreiro"
+		},
+		{
+			"id": "mago",
+			"name": "Mago"
+		},
+		{
+			"id": "arqueiro",
+			"name": "Arqueiro"
+		},
+		{
+			"id": "ladino",
+			"name": "Ladino"
+		},
+		{
+			"id": "padre",
+			"name": "Padre"
+		},
+		{
+			"id": "naturalista",
+			"name": "Naturalista"
+		},
+		{
+			"id": "construtor_ocultista",
+			"name": "Construtor / Ocultista"
+		},
+		{
+			"id": "cronista_psiquico",
+			"name": "Cronista / Psiquico"
+		}
+	],
+	"classes": {
+		"cavaleiro": {
+			"id": "cavaleiro",
+			"root_id": "guerreiro",
+			"name": "Cavaleiro",
+			"role": "Ancoragem classica, protecao frontal de linha e lideranca tatica.",
+			"resource_name": "Postura",
+			"resource_max": 100,
+			"resource_regen": 6,
+			"range": 4.2,
+			"base_stats": {
+				"vida_max": 260,
+				"poder": 22,
+				"defesa": 45,
+				"critico": 8,
+				"aceleracao": 5,
+				"velocidade": 6.8
+			},
+			"basic_attack_id": "cavaleiro_basico",
+			"skill_ids": [
+				"golpe_de_escudo",
+				"interceptacao",
+				"escudo_ancora",
+				"provocacao"
+			],
+			"playable_mvp": true
+		},
+		"flagelante": {
+			"id": "flagelante",
+			"root_id": "guerreiro",
+			"name": "Flagelante",
+			"role": "Pressao visceral, troca consciente de HP por impacto e redirecionamento de dor.",
+			"resource_name": "Sangue",
+			"resource_max": 100,
+			"resource_regen": 5,
+			"range": 4.2,
+			"base_stats": {
+				"vida_max": 235,
+				"poder": 30,
+				"defesa": 30,
+				"critico": 12,
+				"aceleracao": 8,
+				"velocidade": 7.0
+			},
+			"basic_attack_id": "flagelante_basico",
+			"skill_ids": [
+				"talho_carmesim",
+				"furia_da_cicatriz",
+				"gancho_de_corrente",
+				"beber_a_ferida"
+			],
+			"playable_mvp": true
+		},
+		"lanceiro": {
+			"id": "lanceiro",
+			"root_id": "guerreiro",
+			"name": "Lanceiro",
+			"role": "Controle de corredor, alcance medio-curto e punicao de brechas.",
+			"resource_name": "Aco",
+			"resource_max": 100,
+			"resource_regen": 6,
+			"range": 4.2,
+			"base_stats": {
+				"vida_max": 235,
+				"poder": 30,
+				"defesa": 30,
+				"critico": 12,
+				"aceleracao": 8,
+				"velocidade": 7.0
+			},
+			"basic_attack_id": "lanceiro_basico",
+			"skill_ids": [
+				"estocada_de_haste",
+				"varrer_o_chao",
+				"salto_de_lanca",
+				"contra_estocada"
+			],
+			"playable_mvp": true
+		},
+		"elementalista": {
+			"id": "elementalista",
+			"root_id": "mago",
+			"name": "Elementalista",
+			"role": "Artilharia elemental, combinacoes de superficie e suporte hidrico/crio alternativo.",
+			"resource_name": "Fluxo",
+			"resource_max": 100,
+			"resource_regen": 8,
+			"range": 18.0,
+			"base_stats": {
+				"vida_max": 165,
+				"poder": 36,
+				"defesa": 16,
+				"critico": 12,
+				"aceleracao": 14,
+				"velocidade": 6.5
+			},
+			"basic_attack_id": "elementalista_basico",
+			"skill_ids": [
+				"poca_arcana",
+				"descarga_raio",
+				"bola_fogo",
+				"chicote_de_geada"
+			],
+			"playable_mvp": true
+		},
+		"bruxo": {
+			"id": "bruxo",
+			"root_id": "mago",
+			"name": "Bruxo (Warlock)",
+			"role": "Desgaste continuo, maldicoes cumulativas, drenagem vital e expurgo.",
+			"resource_name": "Entropia",
+			"resource_max": 100,
+			"resource_regen": 9,
+			"range": 18.0,
+			"base_stats": {
+				"vida_max": 165,
+				"poder": 36,
+				"defesa": 16,
+				"critico": 12,
+				"aceleracao": 14,
+				"velocidade": 6.5
+			},
+			"basic_attack_id": "bruxo_basico",
+			"skill_ids": [
+				"selo_da_ruina",
+				"expurgo_sombrio",
+				"fosso_de_sombras",
+				"drenar_alma"
+			],
+			"playable_mvp": true
+		},
+		"erudito": {
+			"id": "erudito",
+			"root_id": "mago",
+			"name": "Erudito (Professor)",
+			"role": "Anulacao magica de area, duelo anti-conjurador e bateria de recursos.",
+			"resource_name": "Mana",
+			"resource_max": 100,
+			"resource_regen": 9,
+			"range": 14.0,
+			"base_stats": {
+				"vida_max": 185,
+				"poder": 28,
+				"defesa": 24,
+				"critico": 10,
+				"aceleracao": 16,
+				"velocidade": 6.7
+			},
+			"basic_attack_id": "erudito_basico",
+			"skill_ids": [
+				"quebra_de_foco",
+				"analise_de_fluxo",
+				"salva_arcana",
+				"barreira_erudita"
+			],
+			"playable_mvp": true
+		},
+		"cacador": {
+			"id": "cacador",
+			"root_id": "arqueiro",
+			"name": "Cacador",
+			"role": "Execucao a distancia, preparacao de terreno com armadilhas e combate em dupla com fera.",
+			"resource_name": "Foco",
+			"resource_max": 100,
+			"resource_regen": 12,
+			"range": 18.0,
+			"base_stats": {
+				"vida_max": 180,
+				"poder": 34,
+				"defesa": 20,
+				"critico": 18,
+				"aceleracao": 12,
+				"velocidade": 7.4
+			},
+			"basic_attack_id": "cacador_basico",
+			"skill_ids": [
+				"disparo_marcador",
+				"salto_evasivo",
+				"frasco_veneno",
+				"chuva_flechas"
+			],
+			"playable_mvp": true
+		},
+		"menestrel": {
+			"id": "menestrel",
+			"root_id": "arqueiro",
+			"name": "Menestrel",
+			"role": "Amplificacao musical de escala/cadencia/economia, interrupcao acustica e suporte continuo.",
+			"resource_name": "Cadencia",
+			"resource_max": 100,
+			"resource_regen": 11,
+			"range": 14.0,
+			"base_stats": {
+				"vida_max": 185,
+				"poder": 28,
+				"defesa": 24,
+				"critico": 10,
+				"aceleracao": 16,
+				"velocidade": 6.7
+			},
+			"basic_attack_id": "menestrel_basico",
+			"skill_ids": [
+				"nota_ressonante",
+				"compasso_firme",
+				"acorde_estridente",
+				"refrao_curativo"
+			],
+			"playable_mvp": true
+		},
+		"assassino": {
+			"id": "assassino",
+			"root_id": "ladino",
+			"name": "Assassino",
+			"role": "Execucao rapida de alvo unico, duelo evasivo e desgaste por venenos.",
+			"resource_name": "Energia",
+			"resource_max": 100,
+			"resource_regen": 14,
+			"range": 4.2,
+			"base_stats": {
+				"vida_max": 180,
+				"poder": 34,
+				"defesa": 20,
+				"critico": 18,
+				"aceleracao": 14,
+				"velocidade": 7.6
+			},
+			"basic_attack_id": "assassino_basico",
+			"skill_ids": [
+				"furtividade",
+				"chute_sombrio",
+				"passo_das_sombras",
+				"eviscerar"
+			],
+			"playable_mvp": true
+		},
+		"sabotador": {
+			"id": "sabotador",
+			"root_id": "ladino",
+			"name": "Sabotador (Mimico)",
+			"role": "Quebra de ritmo, copia de habilidades inimigas e manipulacao de posicionamento/unidades.",
+			"resource_name": "Momentum",
+			"resource_max": 100,
+			"resource_regen": 13,
+			"range": 4.2,
+			"base_stats": {
+				"vida_max": 180,
+				"poder": 34,
+				"defesa": 20,
+				"critico": 18,
+				"aceleracao": 14,
+				"velocidade": 7.6
+			},
+			"basic_attack_id": "sabotador_basico",
+			"skill_ids": [
+				"desarme",
+				"rastro_de_fumaca",
+				"faca_arremessada",
+				"curto_circuito"
+			],
+			"playable_mvp": true
+		},
+		"clerigo": {
+			"id": "clerigo",
+			"root_id": "padre",
+			"name": "Clerigo",
+			"role": "Cura reativa de emergencia, prevencao em rede e punicao sagrada.",
+			"resource_name": "Fe",
+			"resource_max": 100,
+			"resource_regen": 9,
+			"range": 14.0,
+			"base_stats": {
+				"vida_max": 185,
+				"poder": 28,
+				"defesa": 24,
+				"critico": 10,
+				"aceleracao": 16,
+				"velocidade": 6.7
+			},
+			"basic_attack_id": "clerigo_basico",
+			"skill_ids": [
+				"purificacao",
+				"consagracao_menor",
+				"cura_direta",
+				"julgar"
+			],
+			"playable_mvp": true
+		},
+		"paladino": {
+			"id": "paladino",
+			"root_id": "padre",
+			"name": "Paladino",
+			"role": "Protecao disciplinada, transferencia de dano e julgamento ofensivo.",
+			"resource_name": "Zelo",
+			"resource_max": 100,
+			"resource_regen": 7,
+			"range": 4.2,
+			"base_stats": {
+				"vida_max": 260,
+				"poder": 22,
+				"defesa": 45,
+				"critico": 8,
+				"aceleracao": 5,
+				"velocidade": 6.8
+			},
+			"basic_attack_id": "paladino_basico",
+			"skill_ids": [
+				"golpe_do_julgamento",
+				"repressao_sagrada",
+				"maos_sagradas",
+				"martelo_lancado"
+			],
+			"playable_mvp": true
+		},
+		"monge": {
+			"id": "monge",
+			"root_id": "padre",
+			"name": "Monge",
+			"role": "Combate de postura proxima, interrupcao rapida, Stagger e suporte por Ki.",
+			"resource_name": "Ki",
+			"resource_max": 100,
+			"resource_regen": 12,
+			"range": 4.2,
+			"base_stats": {
+				"vida_max": 235,
+				"poder": 30,
+				"defesa": 30,
+				"critico": 12,
+				"aceleracao": 8,
+				"velocidade": 7.0
+			},
+			"basic_attack_id": "monge_basico",
+			"skill_ids": [
+				"golpe_da_palma",
+				"passo_de_vento",
+				"chute_em_arco",
+				"meditacao"
+			],
+			"playable_mvp": true
+		},
+		"druida": {
+			"id": "druida",
+			"root_id": "naturalista",
+			"name": "Druida",
+			"role": "Metamorfose entre tanque regenerativo, desgaste astral e cura preditiva em camadas.",
+			"resource_name": "Ciclo",
+			"resource_max": 100,
+			"resource_regen": 9,
+			"range": 14.0,
+			"base_stats": {
+				"vida_max": 185,
+				"poder": 28,
+				"defesa": 24,
+				"critico": 10,
+				"aceleracao": 16,
+				"velocidade": 6.7
+			},
+			"basic_attack_id": "druida_basico",
+			"skill_ids": [
+				"transmutacao_de_forma",
+				"enraizar",
+				"rebrotar",
+				"ira_solar"
+			],
+			"playable_mvp": true
+		},
+		"xama": {
+			"id": "xama",
+			"root_id": "naturalista",
+			"name": "Xama",
+			"role": "Orquestracao posicional por totens, combate elemental curto e escudo telurico.",
+			"resource_name": "Espirito",
+			"resource_max": 100,
+			"resource_regen": 9,
+			"range": 14.0,
+			"base_stats": {
+				"vida_max": 185,
+				"poder": 28,
+				"defesa": 24,
+				"critico": 10,
+				"aceleracao": 16,
+				"velocidade": 6.7
+			},
+			"basic_attack_id": "xama_basico",
+			"skill_ids": [
+				"totem_de_ressonancia",
+				"choque_de_vento",
+				"lava_viva",
+				"mare_espiritual"
+			],
+			"playable_mvp": true
+		},
+		"invocador": {
+			"id": "invocador",
+			"root_id": "construtor_ocultista",
+			"name": "Invocador",
+			"role": "Comando de corpo duplo (guardiao central, enxame de pressao ou coro espiritual).",
+			"resource_name": "Vinculo",
+			"resource_max": 100,
+			"resource_regen": 9,
+			"range": 14.0,
+			"base_stats": {
+				"vida_max": 185,
+				"poder": 28,
+				"defesa": 24,
+				"critico": 10,
+				"aceleracao": 16,
+				"velocidade": 6.7
+			},
+			"basic_attack_id": "invocador_basico",
+			"skill_ids": [
+				"pacto_de_comando",
+				"dreno_de_vinculo",
+				"explosao_sombria",
+				"escudo_vinculo"
+			],
+			"playable_mvp": true,
+			"has_pet": true
+		},
+		"alquimista": {
+			"id": "alquimista",
+			"root_id": "construtor_ocultista",
+			"name": "Alquimista",
+			"role": "Cura e apoio reativo por frascos, explosivos de terreno e dupla com homunculo.",
+			"resource_name": "Sucata",
+			"resource_max": 100,
+			"resource_regen": 9,
+			"range": 14.0,
+			"base_stats": {
+				"vida_max": 185,
+				"poder": 28,
+				"defesa": 24,
+				"critico": 10,
+				"aceleracao": 16,
+				"velocidade": 6.7
+			},
+			"basic_attack_id": "alquimista_basico",
+			"skill_ids": [
+				"reagente_volatil",
+				"antidoto_de_campo",
+				"coquetel_incendiario",
+				"oleo_toxico"
+			],
+			"playable_mvp": true
+		},
+		"engenheiro": {
+			"id": "engenheiro",
+			"root_id": "construtor_ocultista",
+			"name": "Engenheiro",
+			"role": "Artilharia mecanica, exoesqueleto blindado e logistica de arena com medidor de Calor (Heat).",
+			"resource_name": "Calor",
+			"resource_max": 100,
+			"resource_regen": 14,
+			"range": 14.0,
+			"base_stats": {
+				"vida_max": 185,
+				"poder": 28,
+				"defesa": 24,
+				"critico": 10,
+				"aceleracao": 16,
+				"velocidade": 6.7
+			},
+			"basic_attack_id": "engenheiro_basico",
+			"skill_ids": [
+				"descarga_de_valvula",
+				"montagem_rapida",
+				"tiro_de_prego",
+				"granada_eletrica"
+			],
+			"playable_mvp": true,
+			"resource_mode": "heat"
+		},
+		"tecelao_do_tempo": {
+			"id": "tecelao_do_tempo",
+			"root_id": "cronista_psiquico",
+			"name": "Tecelao do Tempo",
+			"role": "Gestao temporal de recargas, ruptura entropica e reversao de estado (Rewind).",
+			"resource_name": "Paradoxo",
+			"resource_max": 100,
+			"resource_regen": 10,
+			"range": 14.0,
+			"base_stats": {
+				"vida_max": 185,
+				"poder": 28,
+				"defesa": 24,
+				"critico": 10,
+				"aceleracao": 16,
+				"velocidade": 6.7
+			},
+			"basic_attack_id": "tecelao_do_tempo_basico",
+			"skill_ids": [
+				"fissura_temporal",
+				"eco_de_atraso",
+				"pulso_aceleracao",
+				"estase_paradoxo"
+			],
+			"playable_mvp": true
+		},
+		"encantador": {
+			"id": "encantador",
+			"root_id": "cronista_psiquico",
+			"name": "Encantador (Psiquico)",
+			"role": "Controle de multidoes absoluto (Mez/Charm), ilusoes explosivas e tanque psiquico.",
+			"resource_name": "Areia",
+			"resource_max": 100,
+			"resource_regen": 10,
+			"range": 14.0,
+			"base_stats": {
+				"vida_max": 165,
+				"poder": 36,
+				"defesa": 16,
+				"critico": 12,
+				"aceleracao": 14,
+				"velocidade": 6.5
+			},
+			"basic_attack_id": "encantador_basico",
+			"skill_ids": [
+				"dissonancia_mental",
+				"espelho_falso",
+				"lanca_psiquica",
+				"torpor"
+			],
+			"playable_mvp": true
+		}
 	}
-  }
 }

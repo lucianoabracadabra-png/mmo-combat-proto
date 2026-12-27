@@ -68,6 +68,10 @@ func _ready() -> void:
 
 	for c in skill_bar.get_children():
 		if c is Button:
+			var slot := _skill_buttons.size()
+			c.focus_mode = Control.FOCUS_NONE
+			c.clip_text = true
+			c.pressed.connect(func() -> void: get_tree().call_group(&"player", &"use_slot", slot))
 			_skill_buttons.append(c as Button)
 
 	gold_label.text = "Ouro: %d" % GameState.gold
@@ -122,7 +126,9 @@ func _update_target_label() -> void:
 			target_label.text = "Alvo: %s" % t_name
 
 
-func _on_cast_bar_updated(_ent: Node, spell_name: String, progress: float, active: bool) -> void:
+func _on_cast_bar_updated(ent: Node, spell_name: String, progress: float, active: bool) -> void:
+	if ent != null and not ent.is_in_group(&"player"):
+		return
 	cast_bar.visible = active
 	if active:
 		cast_bar.value = progress * 100.0
@@ -144,6 +150,7 @@ func _on_cooldowns_updated(cds: Dictionary, gcd_left: float, _gcd_total: float) 
 		elif gcd_left > 0.0 and bool(sk.get("gcd", true)):
 			label += " (GCD)"
 		_skill_buttons[i].text = label
+		_skill_buttons[i].tooltip_text = str(sk.get("description", ""))
 
 
 func _format_item_tooltip(item: Dictionary) -> String:

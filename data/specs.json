@@ -1,167 +1,2319 @@
 {
-  "bastiao_ferro": {
-    "id": "bastiao_ferro",
-    "class_id": "cavaleiro",
-    "name": "Bastião de Ferro",
-    "archetype_mold": "aprofundamento",
-    "axes": { "frente": 92, "dano": 34, "sustento": 52, "controle": 44, "apoio": 22, "invocacao": 0 },
-    "passive_id": "armadura_reativa",
-    "signature_skill_id": "muralha_absoluta",
-    "stat_mods": { "defesa_flat": 25, "vida_max_pct": 0.15 },
-    "tools": ["Threat", "Mitigation", "Counter"]
-  },
-  "justador_ruptura": {
-    "id": "justador_ruptura",
-    "class_id": "cavaleiro",
-    "name": "Justador de Ruptura",
-    "archetype_mold": "inversao",
-    "axes": { "frente": 64, "dano": 76, "sustento": 28, "controle": 52, "apoio": 18, "invocacao": 0 },
-    "passive_id": "impacto_quebrador",
-    "signature_skill_id": "lanca_ruptura",
-    "stat_mods": { "poder_pct": 0.15, "critico_flat": 8 },
-    "tools": ["Burst", "Stagger", "Dash"]
-  },
-  "marechal_estandarte": {
-    "id": "marechal_estandarte",
-    "class_id": "cavaleiro",
-    "name": "Marechal de Estandarte",
-    "archetype_mold": "traducao",
-    "axes": { "frente": 68, "dano": 38, "sustento": 42, "controle": 34, "apoio": 68, "invocacao": 0 },
-    "passive_id": "aura_comando",
-    "signature_skill_id": "estandarte_guerra",
-    "stat_mods": { "aceleracao_flat": 12, "vida_max_pct": 0.10 },
-    "tools": ["BuffCad", "Aura", "Interrupt"]
-  },
-  "cataclismo_puro": {
-    "id": "cataclismo_puro",
-    "class_id": "elementalista",
-    "name": "Cataclismo Puro",
-    "archetype_mold": "aprofundamento",
-    "axes": { "frente": 10, "dano": 94, "sustento": 12, "controle": 46, "apoio": 14, "invocacao": 0 },
-    "passive_id": "sobrecarga_arcana",
-    "signature_skill_id": "chuva_meteoros",
-    "stat_mods": { "poder_pct": 0.18, "critico_flat": 10 },
-    "tools": ["GroundAoE", "Burst", "Burn"]
-  },
-  "arquiteto_superficies": {
-    "id": "arquiteto_superficies",
-    "class_id": "elementalista",
-    "name": "Arquiteto de Superfícies",
-    "archetype_mold": "inversao",
-    "axes": { "frente": 24, "dano": 62, "sustento": 14, "controle": 88, "apoio": 42, "invocacao": 18 },
-    "passive_id": "reacoes_amplificadas",
-    "signature_skill_id": "confluencia_elemental",
-    "stat_mods": { "poder_pct": 0.05, "aceleracao_flat": 14, "raio_superficie_pct": 0.25 },
-    "tools": ["AoECtrl", "Terrain", "Interrupt"]
-  },
-  "avatar_mares": {
-    "id": "avatar_mares",
-    "class_id": "elementalista",
-    "name": "Avatar de Marés",
-    "archetype_mold": "traducao",
-    "axes": { "frente": 26, "dano": 48, "sustento": 72, "controle": 52, "apoio": 62, "invocacao": 0 },
-    "passive_id": "sifao_vital",
-    "signature_skill_id": "mare_purificadora",
-    "stat_mods": { "vida_max_pct": 0.12, "aceleracao_flat": 10 },
-    "tools": ["Heal", "Dispell", "Knockback"]
-  },
-  "olho_falcao": {
-    "id": "olho_falcao",
-    "class_id": "cacador",
-    "name": "Olho de Falcão",
-    "archetype_mold": "aprofundamento",
-    "axes": { "frente": 12, "dano": 92, "sustento": 14, "controle": 34, "apoio": 18, "invocacao": 0 },
-    "passive_id": "mira_letal",
-    "signature_skill_id": "tiro_perfurante",
-    "stat_mods": { "critico_flat": 18, "poder_pct": 0.12 },
-    "tools": ["CritBurst", "LongRange", "Pierce"]
-  },
-  "armadilheiro_sala": {
-    "id": "armadilheiro_sala",
-    "class_id": "cacador",
-    "name": "Armadilheiro de Sala",
-    "archetype_mold": "inversao",
-    "axes": { "frente": 20, "dano": 60, "sustento": 18, "controle": 86, "apoio": 28, "invocacao": 18 },
-    "passive_id": "espinhos_venenosos",
-    "signature_skill_id": "grade_espinhos",
-    "stat_mods": { "aceleracao_flat": 15, "poder_pct": 0.06 },
-    "tools": ["Terrain", "Root", "Poison"]
-  },
-  "fera_alfa": {
-    "id": "fera_alfa",
-    "class_id": "cacador",
-    "name": "Fera Alfa",
-    "archetype_mold": "traducao",
-    "axes": { "frente": 44, "dano": 58, "sustento": 32, "controle": 46, "apoio": 24, "invocacao": 76 },
-    "passive_id": "elo_matilha",
-    "signature_skill_id": "convocar_lobo_alfa",
-    "stat_mods": { "vida_max_pct": 0.10, "poder_pct": 0.08 },
-    "tools": ["PetTank", "Interrupt", "Threat"]
-  },
-  "colosso_pactado": {
-    "id": "colosso_pactado",
-    "class_id": "invocador",
-    "name": "Colosso Pactado",
-    "archetype_mold": "aprofundamento",
-    "axes": { "frente": 72, "dano": 42, "sustento": 46, "controle": 48, "apoio": 24, "invocacao": 88 },
-    "passive_id": "casca_monolitica",
-    "signature_skill_id": "despertar_colosso",
-    "stat_mods": { "defesa_flat": 18, "vida_max_pct": 0.14 },
-    "tools": ["PetTank", "Taunt", "Shield"]
-  },
-  "enxame_vazio": {
-    "id": "enxame_vazio",
-    "class_id": "invocador",
-    "name": "Enxame do Vazio",
-    "archetype_mold": "inversao",
-    "axes": { "frente": 18, "dano": 82, "sustento": 22, "controle": 38, "apoio": 16, "invocacao": 86 },
-    "passive_id": "proliferacao_sombria",
-    "signature_skill_id": "revoada_vazio",
-    "stat_mods": { "poder_pct": 0.14, "aceleracao_flat": 10 },
-    "tools": ["PetSwarm", "DoT", "AoE"]
-  },
-  "coro_espiritual": {
-    "id": "coro_espiritual",
-    "class_id": "invocador",
-    "name": "Coro Espiritual",
-    "archetype_mold": "traducao",
-    "axes": { "frente": 22, "dano": 36, "sustento": 74, "controle": 32, "apoio": 78, "invocacao": 68 },
-    "passive_id": "harmonia_astral",
-    "signature_skill_id": "totem_coro",
-    "stat_mods": { "aceleracao_flat": 14, "vida_max_pct": 0.10 },
-    "tools": ["PetHeal", "HoT", "BuffEcon"]
-  },
-  "guardiao_ampulheta": {
-    "id": "guardiao_ampulheta",
-    "class_id": "tecelao_tempo",
-    "name": "Guardião da Ampulheta",
-    "archetype_mold": "aprofundamento",
-    "axes": { "frente": 28, "dano": 44, "sustento": 42, "controle": 74, "apoio": 84, "invocacao": 0 },
-    "passive_id": "fluxo_acelerado",
-    "signature_skill_id": "bolha_temporal",
-    "stat_mods": { "aceleracao_flat": 24, "defesa_flat": 10 },
-    "tools": ["BuffCad", "Slow", "Terrain"]
-  },
-  "entropista_agudo": {
-    "id": "entropista_agudo",
-    "class_id": "tecelao_tempo",
-    "name": "Entropista Agudo",
-    "archetype_mold": "inversao",
-    "axes": { "frente": 14, "dano": 88, "sustento": 16, "controle": 52, "apoio": 28, "invocacao": 0 },
-    "passive_id": "colapso_temporal",
-    "signature_skill_id": "detonacao_crono",
-    "stat_mods": { "poder_pct": 0.16, "critico_flat": 10 },
-    "tools": ["DoTBurst", "Arcane", "Purge"]
-  },
-  "medico_reversao": {
-    "id": "medico_reversao",
-    "class_id": "tecelao_tempo",
-    "name": "Médico de Reversão",
-    "archetype_mold": "traducao",
-    "axes": { "frente": 24, "dano": 34, "sustento": 88, "controle": 44, "apoio": 80, "invocacao": 0 },
-    "passive_id": "ecos_vida",
-    "signature_skill_id": "rewind_temporal",
-    "stat_mods": { "vida_max_pct": 0.15, "aceleracao_flat": 15 },
-    "tools": ["Rewind", "Heal", "Dispell"]
-  }
+	"bastiao_de_ferro": {
+		"id": "bastiao_de_ferro",
+		"class_id": "cavaleiro",
+		"root_id": "guerreiro",
+		"name": "Bastiao de Ferro",
+		"archetype_mold": "aprofundamento",
+		"axes": {
+			"frente": 96,
+			"dano": 30,
+			"sustento": 32,
+			"controle": 42,
+			"apoio": 25,
+			"invocacao": 10
+		},
+		"budget_total": 235,
+		"primary_axis": "frente",
+		"peak_value": 96,
+		"tools": [
+			"Threat",
+			"SpikeMit",
+			"Interrupt"
+		],
+		"combat_identity": "Ancora classica de linha de frente; mitigacao pura, seguimento de picos e punicao de recuos.",
+		"matchup_excels_vs": [
+			"tankbusters_fisicos",
+			"luta_frontal_estatica"
+		],
+		"matchup_vulnerable_vs": [
+			"dano_magico_penetrante",
+			"encontro_sem_suporte_para_finalizar"
+		],
+		"signature_skill_id": "muralha_inabalavel",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": 0.14,
+			"poder_pct": -0.025,
+			"defesa_flat": 15,
+			"aceleracao_flat": 0
+		}
+	},
+	"justador_de_ruptura": {
+		"id": "justador_de_ruptura",
+		"class_id": "cavaleiro",
+		"root_id": "guerreiro",
+		"name": "Justador de Ruptura",
+		"archetype_mold": "inversao",
+		"axes": {
+			"frente": 60,
+			"dano": 82,
+			"sustento": 18,
+			"controle": 48,
+			"apoio": 22,
+			"invocacao": 10
+		},
+		"budget_total": 240,
+		"primary_axis": "dano",
+		"peak_value": 82,
+		"tools": [
+			"Threat",
+			"Interrupt"
+		],
+		"combat_identity": "Troca parte da defesa por investida de dano e ruptura contra alvos blindados.",
+		"matchup_excels_vs": [
+			"elites_blindados",
+			"janelas_curtas_de_ofensiva"
+		],
+		"matchup_vulnerable_vs": [
+			"tankbuster_continuo_sem_offtank"
+		],
+		"signature_skill_id": "investida_quebra_placa",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": 0.05,
+			"poder_pct": 0.105,
+			"defesa_flat": 3,
+			"aceleracao_flat": 0
+		}
+	},
+	"marechal_de_estandarte": {
+		"id": "marechal_de_estandarte",
+		"class_id": "cavaleiro",
+		"root_id": "guerreiro",
+		"name": "Marechal de Estandarte",
+		"archetype_mold": "traducao",
+		"axes": {
+			"frente": 70,
+			"dano": 34,
+			"sustento": 30,
+			"controle": 36,
+			"apoio": 72,
+			"invocacao": 15
+		},
+		"budget_total": 257,
+		"primary_axis": "apoio",
+		"peak_value": 72,
+		"tools": [
+			"Threat",
+			"SpikeMit",
+			"BuffCad"
+		],
+		"combat_identity": "Segura a linha enquanto planta estandartes que aceleram a cadencia do grupo.",
+		"matchup_excels_vs": [
+			"grupos_coordenados_em_zona_fixa",
+			"lutas_que_exigem_tempo_de_recarga_baixo"
+		],
+		"matchup_vulnerable_vs": [
+			"destruicao_de_estandartes",
+			"dispersao_total"
+		],
+		"signature_skill_id": "fincar_estandarte",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": 0.075,
+			"poder_pct": -0.015,
+			"defesa_flat": 7,
+			"aceleracao_flat": 8
+		}
+	},
+	"carnifice_de_sangue": {
+		"id": "carnifice_de_sangue",
+		"class_id": "flagelante",
+		"root_id": "guerreiro",
+		"name": "Carnifice de Sangue",
+		"archetype_mold": "aprofundamento",
+		"axes": {
+			"frente": 72,
+			"dano": 86,
+			"sustento": 48,
+			"controle": 26,
+			"apoio": 10,
+			"invocacao": 0
+		},
+		"budget_total": 242,
+		"primary_axis": "dano",
+		"peak_value": 86,
+		"tools": [
+			"Threat",
+			"Burst"
+		],
+		"combat_identity": "Converte a propria vida em janelas violentas de burst e roubo de sangue.",
+		"matchup_excels_vs": [
+			"ondas_mistas_sem_healer",
+			"pressao_agressiva_melee"
+		],
+		"matchup_vulnerable_vs": [
+			"corte_de_cura",
+			"picos_letais_em_baixa_vida"
+		],
+		"signature_skill_id": "frenesi_hemorragico",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": 0.08,
+			"poder_pct": 0.115,
+			"defesa_flat": 7,
+			"aceleracao_flat": 0
+		}
+	},
+	"martir_de_espinhos": {
+		"id": "martir_de_espinhos",
+		"class_id": "flagelante",
+		"root_id": "guerreiro",
+		"name": "Martir de Espinhos",
+		"archetype_mold": "inversao",
+		"axes": {
+			"frente": 88,
+			"dano": 52,
+			"sustento": 56,
+			"controle": 34,
+			"apoio": 15,
+			"invocacao": 0
+		},
+		"budget_total": 245,
+		"primary_axis": "frente",
+		"peak_value": 88,
+		"tools": [
+			"Threat",
+			"SpikeMit",
+			"Transfer"
+		],
+		"combat_identity": "Absorve e redireciona dano dos aliados, devolvendo pressao ao agressor.",
+		"matchup_excels_vs": [
+			"mecanicas_de_alvo_unico_sobre_aliado_fragil",
+			"lutas_de_atrito_com_hot"
+		],
+		"matchup_vulnerable_vs": [
+			"dano_simultaneo_na_sala_inteira"
+		],
+		"signature_skill_id": "coroa_de_dor",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": 0.12,
+			"poder_pct": 0.03,
+			"defesa_flat": 13,
+			"aceleracao_flat": 0
+		}
+	},
+	"ceifador_de_horda": {
+		"id": "ceifador_de_horda",
+		"class_id": "flagelante",
+		"root_id": "guerreiro",
+		"name": "Ceifador de Horda",
+		"archetype_mold": "traducao",
+		"axes": {
+			"frente": 54,
+			"dano": 78,
+			"sustento": 32,
+			"controle": 62,
+			"apoio": 18,
+			"invocacao": 0
+		},
+		"budget_total": 244,
+		"primary_axis": "dano",
+		"peak_value": 78,
+		"tools": [
+			"AoECtrl",
+			"Interrupt"
+		],
+		"combat_identity": "Varre enxames com sangramento em area e interrupcoes de proximidade.",
+		"matchup_excels_vs": [
+			"hordas_densas_com_casts"
+		],
+		"matchup_vulnerable_vs": [
+			"alvos_unicos_muito_moveis"
+		],
+		"signature_skill_id": "giro_da_segadeira",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": 0.035,
+			"poder_pct": 0.095,
+			"defesa_flat": 1,
+			"aceleracao_flat": 0
+		}
+	},
+	"alabarda_da_falange": {
+		"id": "alabarda_da_falange",
+		"class_id": "lanceiro",
+		"root_id": "guerreiro",
+		"name": "Alabarda da Falange",
+		"archetype_mold": "aprofundamento",
+		"axes": {
+			"frente": 68,
+			"dano": 76,
+			"sustento": 18,
+			"controle": 58,
+			"apoio": 20,
+			"invocacao": 0
+		},
+		"budget_total": 240,
+		"primary_axis": "dano",
+		"peak_value": 76,
+		"tools": [
+			"AoECtrl",
+			"Interrupt"
+		],
+		"combat_identity": "Retem inimigos em medio alcance com varrimentos de haste e controle frontal.",
+		"matchup_excels_vs": [
+			"corredores_estreitos",
+			"avancos_lineares_de_inimigos"
+		],
+		"matchup_vulnerable_vs": [
+			"cercos_pelas_costas",
+			"dano_continuo_sem_sustento"
+		],
+		"signature_skill_id": "linha_de_ferro",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": 0.07,
+			"poder_pct": 0.09,
+			"defesa_flat": 6,
+			"aceleracao_flat": 0
+		}
+	},
+	"perfura_ceus": {
+		"id": "perfura_ceus",
+		"class_id": "lanceiro",
+		"root_id": "guerreiro",
+		"name": "Perfura-Ceus",
+		"archetype_mold": "inversao",
+		"axes": {
+			"frente": 32,
+			"dano": 92,
+			"sustento": 12,
+			"controle": 44,
+			"apoio": 36,
+			"invocacao": 20
+		},
+		"budget_total": 236,
+		"primary_axis": "dano",
+		"peak_value": 92,
+		"tools": [
+			"Burst",
+			"BuffReat"
+		],
+		"combat_identity": "Mergulho de alto dano focado que abre janelas reativas para aliados punirem.",
+		"matchup_excels_vs": [
+			"alvos_prioritarios_isolados",
+			"janelas_de_vulnerabilidade"
+		],
+		"matchup_vulnerable_vs": [
+			"hordas_multiplas",
+			"pressao_defensiva_sustentada"
+		],
+		"signature_skill_id": "queda_do_dragao",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": -0.02,
+			"poder_pct": 0.13,
+			"defesa_flat": 0,
+			"aceleracao_flat": 0
+		}
+	},
+	"sentinela_de_terreno": {
+		"id": "sentinela_de_terreno",
+		"class_id": "lanceiro",
+		"root_id": "guerreiro",
+		"name": "Sentinela de Terreno",
+		"archetype_mold": "traducao",
+		"axes": {
+			"frente": 62,
+			"dano": 42,
+			"sustento": 18,
+			"controle": 82,
+			"apoio": 40,
+			"invocacao": 0
+		},
+		"budget_total": 244,
+		"primary_axis": "controle",
+		"peak_value": 82,
+		"tools": [
+			"AoECtrl",
+			"Interrupt",
+			"Terrain"
+		],
+		"combat_identity": "Ergue barreiras e zonas de negacao onde entrar custa acoes aos inimigos.",
+		"matchup_excels_vs": [
+			"gargalos_de_mapa",
+			"ondas_rapidas_de_melee"
+		],
+		"matchup_vulnerable_vs": [
+			"alvos_teletransportadores",
+			"lutas_sem_restricao_de_espaco"
+		],
+		"signature_skill_id": "estacas_de_fronteira",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": 0.055,
+			"poder_pct": 0.005,
+			"defesa_flat": 4,
+			"aceleracao_flat": 0
+		}
+	},
+	"cataclismo_puro": {
+		"id": "cataclismo_puro",
+		"class_id": "elementalista",
+		"root_id": "mago",
+		"name": "Cataclismo Puro",
+		"archetype_mold": "aprofundamento",
+		"axes": {
+			"frente": 12,
+			"dano": 96,
+			"sustento": 10,
+			"controle": 56,
+			"apoio": 22,
+			"invocacao": 40
+		},
+		"budget_total": 236,
+		"primary_axis": "dano",
+		"peak_value": 96,
+		"tools": [
+			"Burst",
+			"AoECtrl"
+		],
+		"combat_identity": "Pico de burst e AoE para dizimar hordas e fases de vulnerabilidade.",
+		"matchup_excels_vs": [
+			"hordas_densas",
+			"janelas_amplificadas_por_apoio"
+		],
+		"matchup_vulnerable_vs": [
+			"mergulho_inimigo_direto",
+			"falta_de_frente_ou_sustento"
+		],
+		"signature_skill_id": "chuva_meteoros",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": -0.07,
+			"poder_pct": 0.14,
+			"defesa_flat": 0,
+			"aceleracao_flat": 0
+		}
+	},
+	"arquiteto_de_superficies": {
+		"id": "arquiteto_de_superficies",
+		"class_id": "elementalista",
+		"root_id": "mago",
+		"name": "Arquiteto de Superficies",
+		"archetype_mold": "inversao",
+		"axes": {
+			"frente": 24,
+			"dano": 62,
+			"sustento": 14,
+			"controle": 88,
+			"apoio": 42,
+			"invocacao": 18
+		},
+		"budget_total": 248,
+		"primary_axis": "controle",
+		"peak_value": 88,
+		"tools": [
+			"AoECtrl",
+			"Terrain",
+			"Interrupt"
+		],
+		"combat_identity": "Combina agua, raio, fogo e gelo no solo em reacoes e interrupcoes em cadeia.",
+		"matchup_excels_vs": [
+			"hordas_com_conjuradores",
+			"combate_ao_redor_de_pilares"
+		],
+		"matchup_vulnerable_vs": [
+			"inimigos_muito_moveis_fora_das_pocas",
+			"limpeza_de_terreno_inimiga"
+		],
+		"signature_skill_id": "confluencia_elemental",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": -0.04,
+			"poder_pct": 0.055,
+			"defesa_flat": 0,
+			"aceleracao_flat": 0
+		}
+	},
+	"avatar_de_mares": {
+		"id": "avatar_de_mares",
+		"class_id": "elementalista",
+		"root_id": "mago",
+		"name": "Avatar de Mares",
+		"archetype_mold": "traducao",
+		"axes": {
+			"frente": 28,
+			"dano": 44,
+			"sustento": 78,
+			"controle": 52,
+			"apoio": 42,
+			"invocacao": 10
+		},
+		"budget_total": 254,
+		"primary_axis": "sustento",
+		"peak_value": 78,
+		"tools": [
+			"BurstHeal",
+			"HoT",
+			"Dispell",
+			"AoECtrl"
+		],
+		"combat_identity": "Usa fluxos de agua e gelo para curar, purificar e empurrar inimigos simultaneamente.",
+		"matchup_excels_vs": [
+			"arenas_de_atrito_com_maleficios",
+			"composicoes_sem_clerigo"
+		],
+		"matchup_vulnerable_vs": [
+			"corrida_extrema_de_dano",
+			"picos_que_exigem_burst_heal_98"
+		],
+		"signature_skill_id": "onda_restauradora",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": -0.03,
+			"poder_pct": 0.01,
+			"defesa_flat": 0,
+			"aceleracao_flat": 0
+		}
+	},
+	"soberano_das_maldicoes": {
+		"id": "soberano_das_maldicoes",
+		"class_id": "bruxo",
+		"root_id": "mago",
+		"name": "Soberano das Maldicoes",
+		"archetype_mold": "aprofundamento",
+		"axes": {
+			"frente": 20,
+			"dano": 88,
+			"sustento": 34,
+			"controle": 66,
+			"apoio": 26,
+			"invocacao": 10
+		},
+		"budget_total": 244,
+		"primary_axis": "dano",
+		"peak_value": 88,
+		"tools": [
+			"Debuff",
+			"DoT"
+		],
+		"combat_identity": "Degrada resistencias e empilha dano continuo para dominar combates longos e moveis.",
+		"matchup_excels_vs": [
+			"chefes_de_movimentacao_alta",
+			"lutas_prolongadas"
+		],
+		"matchup_vulnerable_vs": [
+			"alvos_de_vida_curta_que_morrem_antes_dos_ticks",
+			"dispell_inimigo"
+		],
+		"signature_skill_id": "pandemia_de_cinzas",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": -0.05,
+			"poder_pct": 0.12,
+			"defesa_flat": 0,
+			"aceleracao_flat": 0
+		}
+	},
+	"detonador_de_entropia": {
+		"id": "detonador_de_entropia",
+		"class_id": "bruxo",
+		"root_id": "mago",
+		"name": "Detonador de Entropia",
+		"archetype_mold": "inversao",
+		"axes": {
+			"frente": 16,
+			"dano": 94,
+			"sustento": 18,
+			"controle": 48,
+			"apoio": 20,
+			"invocacao": 48
+		},
+		"budget_total": 244,
+		"primary_axis": "dano",
+		"peak_value": 94,
+		"tools": [
+			"Burst",
+			"Purge"
+		],
+		"combat_identity": "Consome maldicoes acumuladas e buffs hostis para burst imediato com Purge.",
+		"matchup_excels_vs": [
+			"elites_bufados_e_escudados",
+			"janelas_de_execucao"
+		],
+		"matchup_vulnerable_vs": [
+			"pressao_continua_sem_preparacao"
+		],
+		"signature_skill_id": "ruptura_de_selo",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": -0.06,
+			"poder_pct": 0.135,
+			"defesa_flat": 0,
+			"aceleracao_flat": 0
+		}
+	},
+	"sifao_de_vinculo": {
+		"id": "sifao_de_vinculo",
+		"class_id": "bruxo",
+		"root_id": "mago",
+		"name": "Sifao de Vinculo",
+		"archetype_mold": "traducao",
+		"axes": {
+			"frente": 34,
+			"dano": 52,
+			"sustento": 74,
+			"controle": 46,
+			"apoio": 38,
+			"invocacao": 12
+		},
+		"budget_total": 256,
+		"primary_axis": "sustento",
+		"peak_value": 74,
+		"tools": [
+			"HoT",
+			"Transfer",
+			"Dispell"
+		],
+		"combat_identity": "Drena vida inimiga e transfere sustento continuo e purificacao para aliados.",
+		"matchup_excels_vs": [
+			"arenas_venenosas_e_desgaste",
+			"lutas_com_alvos_grandes_constantes"
+		],
+		"matchup_vulnerable_vs": [
+			"alvos_intangiveis_ou_imunes_a_drenagem"
+		],
+		"signature_skill_id": "fio_de_transfusao",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": -0.015,
+			"poder_pct": 0.03,
+			"defesa_flat": 0,
+			"aceleracao_flat": 0
+		}
+	},
+	"mestre_do_campo_nulo": {
+		"id": "mestre_do_campo_nulo",
+		"class_id": "erudito",
+		"root_id": "mago",
+		"name": "Mestre do Campo Nulo",
+		"archetype_mold": "aprofundamento",
+		"axes": {
+			"frente": 22,
+			"dano": 34,
+			"sustento": 24,
+			"controle": 94,
+			"apoio": 64,
+			"invocacao": 10
+		},
+		"budget_total": 248,
+		"primary_axis": "controle",
+		"peak_value": 94,
+		"tools": [
+			"AoECtrl",
+			"Dispell",
+			"Purge",
+			"Terrain"
+		],
+		"combat_identity": "Cria zonas que anulam magia de terreno inimiga, limpam aliados e expurgam rivais.",
+		"matchup_excels_vs": [
+			"chefes_que_sujam_a_arena",
+			"grupos_de_conjuradores_inimigos"
+		],
+		"matchup_vulnerable_vs": [
+			"corrida_numerica_fisica_sem_terreno"
+		],
+		"signature_skill_id": "santuario_antimagia",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": -0.045,
+			"poder_pct": -0.015,
+			"defesa_flat": 0,
+			"aceleracao_flat": 6
+		}
+	},
+	"lamina_spellblade": {
+		"id": "lamina_spellblade",
+		"class_id": "erudito",
+		"root_id": "mago",
+		"name": "Lamina Spellblade",
+		"archetype_mold": "inversao",
+		"axes": {
+			"frente": 48,
+			"dano": 84,
+			"sustento": 18,
+			"controle": 52,
+			"apoio": 38,
+			"invocacao": 0
+		},
+		"budget_total": 240,
+		"primary_axis": "dano",
+		"peak_value": 84,
+		"tools": [
+			"Interrupt",
+			"Burst"
+		],
+		"combat_identity": "Combatente arcano de curta distancia que converte conjuracoes interrompidas em explosao.",
+		"matchup_excels_vs": [
+			"conjuradores_em_duelo",
+			"elites_com_casts_criticos"
+		],
+		"matchup_vulnerable_vs": [
+			"lutas_longas_sem_alvos_para_interromper"
+		],
+		"signature_skill_id": "corte_de_silencio",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": 0.02,
+			"poder_pct": 0.11,
+			"defesa_flat": 0,
+			"aceleracao_flat": 0
+		}
+	},
+	"bateria_de_eter": {
+		"id": "bateria_de_eter",
+		"class_id": "erudito",
+		"root_id": "mago",
+		"name": "Bateria de Eter",
+		"archetype_mold": "traducao",
+		"axes": {
+			"frente": 18,
+			"dano": 32,
+			"sustento": 46,
+			"controle": 54,
+			"apoio": 92,
+			"invocacao": 12
+		},
+		"budget_total": 254,
+		"primary_axis": "apoio",
+		"peak_value": 92,
+		"tools": [
+			"BuffEcon",
+			"Dispell"
+		],
+		"combat_identity": "Redistribui recursos e remove efeitos negativos para sustentar o folego do grupo.",
+		"matchup_excels_vs": [
+			"composicoes_gastonas_de_mana",
+			"lutas_prolongadas_intensas"
+		],
+		"matchup_vulnerable_vs": [
+			"duelos_solitarios",
+			"falta_de_dano_no_grupo"
+		],
+		"signature_skill_id": "transmutacao_de_reserva",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": -0.055,
+			"poder_pct": -0.02,
+			"defesa_flat": 0,
+			"aceleracao_flat": 13
+		}
+	},
+	"olho_de_falcao": {
+		"id": "olho_de_falcao",
+		"class_id": "cacador",
+		"root_id": "arqueiro",
+		"name": "Olho de Falcao",
+		"archetype_mold": "aprofundamento",
+		"axes": {
+			"frente": 18,
+			"dano": 95,
+			"sustento": 12,
+			"controle": 48,
+			"apoio": 24,
+			"invocacao": 42
+		},
+		"budget_total": 239,
+		"primary_axis": "dano",
+		"peak_value": 95,
+		"tools": [
+			"Burst",
+			"Interrupt"
+		],
+		"combat_identity": "Eliminacao cirurgica de alvos prioritarios a distancia com disparos perfurantes criticos.",
+		"matchup_excels_vs": [
+			"alvos_criticos_a_distancia",
+			"enrages_de_alvo_unico"
+		],
+		"matchup_vulnerable_vs": [
+			"cerco_proximo_que_quebra_posicao"
+		],
+		"signature_skill_id": "flecha_de_zenite",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": -0.055,
+			"poder_pct": 0.138,
+			"defesa_flat": 0,
+			"aceleracao_flat": 0
+		}
+	},
+	"armadilheiro_de_sala": {
+		"id": "armadilheiro_de_sala",
+		"class_id": "cacador",
+		"root_id": "arqueiro",
+		"name": "Armadilheiro de Sala",
+		"archetype_mold": "inversao",
+		"axes": {
+			"frente": 28,
+			"dano": 56,
+			"sustento": 16,
+			"controle": 88,
+			"apoio": 32,
+			"invocacao": 26
+		},
+		"budget_total": 246,
+		"primary_axis": "controle",
+		"peak_value": 88,
+		"tools": [
+			"AoECtrl",
+			"Terrain",
+			"Interrupt"
+		],
+		"combat_identity": "Fecha rotas e estrangulamentos com armadilhas persistentes que prendem e interrompem.",
+		"matchup_excels_vs": [
+			"ondas_muitas_e_rapidas",
+			"arenas_com_pilares_e_gargalos"
+		],
+		"matchup_vulnerable_vs": [
+			"chefe_imune_a_cc"
+		],
+		"signature_skill_id": "rede_de_estrangulamento",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": -0.03,
+			"poder_pct": 0.04,
+			"defesa_flat": 0,
+			"aceleracao_flat": 0
+		}
+	},
+	"fera_alfa": {
+		"id": "fera_alfa",
+		"class_id": "cacador",
+		"root_id": "arqueiro",
+		"name": "Fera Alfa",
+		"archetype_mold": "traducao",
+		"axes": {
+			"frente": 60,
+			"dano": 56,
+			"sustento": 24,
+			"controle": 38,
+			"apoio": 18,
+			"invocacao": 62
+		},
+		"budget_total": 258,
+		"primary_axis": "invocacao",
+		"peak_value": 62,
+		"tools": [
+			"Threat",
+			"Interrupt",
+			"Pet"
+		],
+		"combat_identity": "Coordena um predador de linha de frente resistente a AoE indireto para segurar ameaca.",
+		"matchup_excels_vs": [
+			"segurar_elite_a_distancia",
+			"composicoes_sem_tanque_armadura"
+		],
+		"matchup_vulnerable_vs": [
+			"foco_direto_no_cacador",
+			"picos_fatais_acima_do_hp_do_pet"
+		],
+		"signature_skill_id": "comando_de_interceptacao",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": 0.05,
+			"poder_pct": 0.04,
+			"defesa_flat": 3,
+			"aceleracao_flat": 0
+		},
+		"has_pet": true
+	},
+	"maestro_de_sinfonia": {
+		"id": "maestro_de_sinfonia",
+		"class_id": "menestrel",
+		"root_id": "arqueiro",
+		"name": "Maestro de Sinfonia",
+		"archetype_mold": "aprofundamento",
+		"axes": {
+			"frente": 16,
+			"dano": 26,
+			"sustento": 36,
+			"controle": 58,
+			"apoio": 96,
+			"invocacao": 12
+		},
+		"budget_total": 244,
+		"primary_axis": "apoio",
+		"peak_value": 96,
+		"tools": [
+			"BuffEscala",
+			"BuffCad",
+			"BuffEcon"
+		],
+		"combat_identity": "Amplificador maximo de escala, cadencia e economia do grupo.",
+		"matchup_excels_vs": [
+			"grupos_com_especialistas_de_pico_alto",
+			"lutas_coesas"
+		],
+		"matchup_vulnerable_vs": [
+			"separacao_forcada_de_sala",
+			"combate_solitario"
+		],
+		"signature_skill_id": "poema_da_tempestade",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": -0.06,
+			"poder_pct": -0.035,
+			"defesa_flat": 0,
+			"aceleracao_flat": 14
+		}
+	},
+	"dissonancia_macabra": {
+		"id": "dissonancia_macabra",
+		"class_id": "menestrel",
+		"root_id": "arqueiro",
+		"name": "Dissonancia Macabra",
+		"archetype_mold": "inversao",
+		"axes": {
+			"frente": 18,
+			"dano": 68,
+			"sustento": 20,
+			"controle": 84,
+			"apoio": 46,
+			"invocacao": 10
+		},
+		"budget_total": 246,
+		"primary_axis": "controle",
+		"peak_value": 84,
+		"tools": [
+			"Interrupt",
+			"Debuff",
+			"AoECtrl"
+		],
+		"combat_identity": "Ondas sonicas de silencio, debuff e interrupcao coletiva em area.",
+		"matchup_excels_vs": [
+			"hordas_com_conjuracoes_simultaneas",
+			"atenuacao_de_dano_inimigo"
+		],
+		"matchup_vulnerable_vs": [
+			"chefes_imunes_a_silencio"
+		],
+		"signature_skill_id": "cacofonia_rasgada",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": -0.055,
+			"poder_pct": 0.07,
+			"defesa_flat": 0,
+			"aceleracao_flat": 2
+		}
+	},
+	"trovador_da_aurora": {
+		"id": "trovador_da_aurora",
+		"class_id": "menestrel",
+		"root_id": "arqueiro",
+		"name": "Trovador da Aurora",
+		"archetype_mold": "traducao",
+		"axes": {
+			"frente": 22,
+			"dano": 24,
+			"sustento": 82,
+			"controle": 42,
+			"apoio": 74,
+			"invocacao": 12
+		},
+		"budget_total": 256,
+		"primary_axis": "sustento",
+		"peak_value": 82,
+		"tools": [
+			"HoT",
+			"Dispell",
+			"BuffCad",
+			"BuffEscala"
+		],
+		"combat_identity": "Baladas continuas de HoT, Dispell e aceleracao tatica em movimento.",
+		"matchup_excels_vs": [
+			"lutas_moveis_de_atrito",
+			"arenas_venenosas"
+		],
+		"matchup_vulnerable_vs": [
+			"burst_fatal_que_exige_cura_instantanea"
+		],
+		"signature_skill_id": "balada_da_travessia",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": -0.045,
+			"poder_pct": -0.04,
+			"defesa_flat": 0,
+			"aceleracao_flat": 8
+		}
+	},
+	"execucao_silenciosa": {
+		"id": "execucao_silenciosa",
+		"class_id": "assassino",
+		"root_id": "ladino",
+		"name": "Execucao Silenciosa",
+		"archetype_mold": "aprofundamento",
+		"axes": {
+			"frente": 22,
+			"dano": 98,
+			"sustento": 10,
+			"controle": 54,
+			"apoio": 18,
+			"invocacao": 36
+		},
+		"budget_total": 238,
+		"primary_axis": "dano",
+		"peak_value": 98,
+		"tools": [
+			"Burst",
+			"Interrupt"
+		],
+		"combat_identity": "Maior teto de dano unico da arvore; apaga ameacas criticas antes que ajam.",
+		"matchup_excels_vs": [
+			"alvos_prioritarios_e_execucao_abaixo_de_limiar"
+		],
+		"matchup_vulnerable_vs": [
+			"hordas_grandes",
+			"dano_inevitavel_prolongado"
+		],
+		"signature_skill_id": "veredicto_da_lamina",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": -0.045,
+			"poder_pct": 0.145,
+			"defesa_flat": 0,
+			"aceleracao_flat": 0
+		}
+	},
+	"duelista_fantasma": {
+		"id": "duelista_fantasma",
+		"class_id": "assassino",
+		"root_id": "ladino",
+		"name": "Duelista Fantasma",
+		"archetype_mold": "inversao",
+		"axes": {
+			"frente": 76,
+			"dano": 58,
+			"sustento": 24,
+			"controle": 62,
+			"apoio": 18,
+			"invocacao": 10
+		},
+		"budget_total": 248,
+		"primary_axis": "frente",
+		"peak_value": 76,
+		"tools": [
+			"Threat",
+			"Evasion",
+			"Interrupt"
+		],
+		"combat_identity": "Tanque de evasao e aparagem ativa que pune ataques falhados com contra-golpes.",
+		"matchup_excels_vs": [
+			"golpes_pesados_telegrafados_evitaveis",
+			"duelos_com_rewind_de_seguranca"
+		],
+		"matchup_vulnerable_vs": [
+			"ataques_garantidos_inevitaveis",
+			"chuva_rapida_de_multiplos_hits"
+		],
+		"signature_skill_id": "valsa_de_aco",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": 0.09,
+			"poder_pct": 0.045,
+			"defesa_flat": 9,
+			"aceleracao_flat": 0
+		}
+	},
+	"alquimia_de_venenos": {
+		"id": "alquimia_de_venenos",
+		"class_id": "assassino",
+		"root_id": "ladino",
+		"name": "Alquimia de Venenos",
+		"archetype_mold": "traducao",
+		"axes": {
+			"frente": 24,
+			"dano": 72,
+			"sustento": 28,
+			"controle": 72,
+			"apoio": 48,
+			"invocacao": 10
+		},
+		"budget_total": 254,
+		"primary_axis": "dano",
+		"secondary_tied_axis": "controle",
+		"peak_value": 72,
+		"tools": [
+			"Debuff",
+			"Purge",
+			"DoT"
+		],
+		"combat_identity": "Toxinas modulares que cortam cura inimiga, corroem defesas e purgam protecoes.",
+		"matchup_excels_vs": [
+			"lutas_longas_contra_inimigos_que_se_curam_ou_bufam"
+		],
+		"matchup_vulnerable_vs": [
+			"detonacao_prematura_em_alvos_curtos"
+		],
+		"signature_skill_id": "frasco_de_peconha",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": -0.04,
+			"poder_pct": 0.08,
+			"defesa_flat": 0,
+			"aceleracao_flat": 2
+		}
+	},
+	"ladrao_de_essencias": {
+		"id": "ladrao_de_essencias",
+		"class_id": "sabotador",
+		"root_id": "ladino",
+		"name": "Ladrao de Essencias",
+		"archetype_mold": "aprofundamento",
+		"axes": {
+			"frente": 28,
+			"dano": 42,
+			"sustento": 18,
+			"controle": 92,
+			"apoio": 52,
+			"invocacao": 14
+		},
+		"budget_total": 246,
+		"primary_axis": "controle",
+		"peak_value": 92,
+		"tools": [
+			"Interrupt",
+			"Purge",
+			"Mimic"
+		],
+		"combat_identity": "Unica spec com Mimic: copia feiticos ou auras inimigas ao interromper ou expurgar.",
+		"matchup_excels_vs": [
+			"elites_bufados_e_mecanicas_unicas_roubaveis"
+		],
+		"matchup_vulnerable_vs": [
+			"inimigos_sem_habilidades_relevantes_para_copiar"
+		],
+		"signature_skill_id": "roubo_de_tecnica",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": -0.03,
+			"poder_pct": 0.005,
+			"defesa_flat": 0,
+			"aceleracao_flat": 3
+		}
+	},
+	"oportunista_do_caos": {
+		"id": "oportunista_do_caos",
+		"class_id": "sabotador",
+		"root_id": "ladino",
+		"name": "Oportunista do Caos",
+		"archetype_mold": "inversao",
+		"axes": {
+			"frente": 30,
+			"dano": 84,
+			"sustento": 16,
+			"controle": 70,
+			"apoio": 34,
+			"invocacao": 10
+		},
+		"budget_total": 244,
+		"primary_axis": "dano",
+		"peak_value": 84,
+		"tools": [
+			"Burst",
+			"AoECtrl"
+		],
+		"combat_identity": "Explora janelas de stun, silencio e aflicoes para explosoes oportunistas em area.",
+		"matchup_excels_vs": [
+			"composicoes_ricas_em_cc_e_debuffs"
+		],
+		"matchup_vulnerable_vs": [
+			"chefes_imunes_a_controle"
+		],
+		"signature_skill_id": "bomba_de_estilhaco",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": -0.025,
+			"poder_pct": 0.11,
+			"defesa_flat": 0,
+			"aceleracao_flat": 0
+		}
+	},
+	"mestre_de_marionetes": {
+		"id": "mestre_de_marionetes",
+		"class_id": "sabotador",
+		"root_id": "ladino",
+		"name": "Mestre de Marionetes",
+		"archetype_mold": "traducao",
+		"axes": {
+			"frente": 34,
+			"dano": 40,
+			"sustento": 22,
+			"controle": 78,
+			"apoio": 36,
+			"invocacao": 46
+		},
+		"budget_total": 256,
+		"primary_axis": "controle",
+		"peak_value": 78,
+		"tools": [
+			"AoECtrl",
+			"Charm",
+			"Terrain"
+		],
+		"combat_identity": "Manipula posicionamento inimigo e assume o controle breve de unidades menores (Charm).",
+		"matchup_excels_vs": [
+			"ondas_mistas_com_unidades_menores_uteis"
+		],
+		"matchup_vulnerable_vs": [
+			"chefe_solitario_imune_a_charme"
+		],
+		"signature_skill_id": "fios_de_subjugacao",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": -0.015,
+			"poder_pct": 0.0,
+			"defesa_flat": 0,
+			"aceleracao_flat": 0
+		}
+	},
+	"mao_da_providencia": {
+		"id": "mao_da_providencia",
+		"class_id": "clerigo",
+		"root_id": "padre",
+		"name": "Mao da Providencia",
+		"archetype_mold": "aprofundamento",
+		"axes": {
+			"frente": 32,
+			"dano": 16,
+			"sustento": 98,
+			"controle": 36,
+			"apoio": 52,
+			"invocacao": 10
+		},
+		"budget_total": 244,
+		"primary_axis": "sustento",
+		"peak_value": 98,
+		"tools": [
+			"BurstHeal",
+			"Dispell"
+		],
+		"combat_identity": "Maior pico de cura emergencial reativa (BurstHeal) e estabilizacao de ultimo folego.",
+		"matchup_excels_vs": [
+			"tankbusters_e_erros_graves",
+			"grupos_com_tanque_de_armadura"
+		],
+		"matchup_vulnerable_vs": [
+			"dano_espalhado_constante_que_consome_mana"
+		],
+		"signature_skill_id": "milagre_do_folego",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": -0.02,
+			"poder_pct": -0.06,
+			"defesa_flat": 0,
+			"aceleracao_flat": 3
+		}
+	},
+	"oraculo_punitivo": {
+		"id": "oraculo_punitivo",
+		"class_id": "clerigo",
+		"root_id": "padre",
+		"name": "Oraculo Punitivo",
+		"archetype_mold": "inversao",
+		"axes": {
+			"frente": 26,
+			"dano": 78,
+			"sustento": 52,
+			"controle": 46,
+			"apoio": 40,
+			"invocacao": 0
+		},
+		"budget_total": 242,
+		"primary_axis": "dano",
+		"peak_value": 78,
+		"tools": [
+			"Burst",
+			"Dispell",
+			"Debuff"
+		],
+		"combat_identity": "Hibrido ofensivo que pune inimigos expostos enquanto devolve cura ecoante ao grupo.",
+		"matchup_excels_vs": [
+			"fases_de_pressao_moderada_e_corrida_de_dano"
+		],
+		"matchup_vulnerable_vs": [
+			"picos_simultaneos_de_emergencia"
+		],
+		"signature_skill_id": "censura_solar",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": -0.035,
+			"poder_pct": 0.095,
+			"defesa_flat": 0,
+			"aceleracao_flat": 0
+		}
+	},
+	"conduite_de_luz": {
+		"id": "conduite_de_luz",
+		"class_id": "clerigo",
+		"root_id": "padre",
+		"name": "Conduite de Luz",
+		"archetype_mold": "traducao",
+		"axes": {
+			"frente": 34,
+			"dano": 24,
+			"sustento": 76,
+			"controle": 38,
+			"apoio": 82,
+			"invocacao": 10
+		},
+		"budget_total": 264,
+		"primary_axis": "apoio",
+		"peak_value": 82,
+		"tools": [
+			"HoT",
+			"Dispell",
+			"BuffEscala"
+		],
+		"combat_identity": "Cura preditiva em rede (HoT) combinada com propagacao de Dispell e BuffEscala.",
+		"matchup_excels_vs": [
+			"grupos_coordenados_em_desgaste"
+		],
+		"matchup_vulnerable_vs": [
+			"alvos_isolados_com_one_shot"
+		],
+		"signature_skill_id": "rede_de_bencaos",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": -0.015,
+			"poder_pct": -0.04,
+			"defesa_flat": 0,
+			"aceleracao_flat": 10
+		}
+	},
+	"egide_sagrada": {
+		"id": "egide_sagrada",
+		"class_id": "paladino",
+		"root_id": "padre",
+		"name": "Egide Sagrada",
+		"archetype_mold": "aprofundamento",
+		"axes": {
+			"frente": 92,
+			"dano": 28,
+			"sustento": 58,
+			"controle": 32,
+			"apoio": 34,
+			"invocacao": 0
+		},
+		"budget_total": 244,
+		"primary_axis": "frente",
+		"peak_value": 92,
+		"tools": [
+			"Threat",
+			"SpikeMit",
+			"Dispell"
+		],
+		"combat_identity": "Tanque disciplinado com absorcao/mitigacao ativa, ameaca estavel e limpeza propria.",
+		"matchup_excels_vs": [
+			"golpes_fisicos_e_magicos_previsiveis",
+			"maldicoes_no_tanque"
+		],
+		"matchup_vulnerable_vs": [
+			"mobilidade_extrema_e_controle_de_hordas_distantes"
+		],
+		"signature_skill_id": "bastiao_consagrado",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": 0.13,
+			"poder_pct": -0.03,
+			"defesa_flat": 14,
+			"aceleracao_flat": 0
+		}
+	},
+	"inquisidor_radiante": {
+		"id": "inquisidor_radiante",
+		"class_id": "paladino",
+		"root_id": "padre",
+		"name": "Inquisidor Radiante",
+		"archetype_mold": "inversao",
+		"axes": {
+			"frente": 48,
+			"dano": 84,
+			"sustento": 42,
+			"controle": 38,
+			"apoio": 32,
+			"invocacao": 0
+		},
+		"budget_total": 244,
+		"primary_axis": "dano",
+		"peak_value": 84,
+		"tools": [
+			"Burst",
+			"Purge"
+		],
+		"combat_identity": "Burst agressivo em alvo unico focado em estilhacar barreiras e expurgar auras rivais.",
+		"matchup_excels_vs": [
+			"elites_com_escudos_e_buffs_sagrados_ou_sombrios"
+		],
+		"matchup_vulnerable_vs": [
+			"enxames_dispersos"
+		],
+		"signature_skill_id": "sentenca_quebra_voto",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": 0.02,
+			"poder_pct": 0.11,
+			"defesa_flat": 0,
+			"aceleracao_flat": 0
+		}
+	},
+	"guardiao_de_juramento": {
+		"id": "guardiao_de_juramento",
+		"class_id": "paladino",
+		"root_id": "padre",
+		"name": "Guardiao de Juramento",
+		"archetype_mold": "traducao",
+		"axes": {
+			"frente": 66,
+			"dano": 30,
+			"sustento": 62,
+			"controle": 30,
+			"apoio": 64,
+			"invocacao": 0
+		},
+		"budget_total": 252,
+		"primary_axis": "frente",
+		"peak_value": 66,
+		"tools": [
+			"Threat",
+			"Transfer",
+			"BuffReat"
+		],
+		"combat_identity": "Absorve golpes destinados a aliados frageis e acende auras defensivas reativas.",
+		"matchup_excels_vs": [
+			"protecao_de_conjurador_focado"
+		],
+		"matchup_vulnerable_vs": [
+			"dano_simultaneo_na_sala_inteira"
+		],
+		"signature_skill_id": "voto_de_interposicao",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": 0.065,
+			"poder_pct": -0.025,
+			"defesa_flat": 5,
+			"aceleracao_flat": 6
+		}
+	},
+	"punho_de_jade": {
+		"id": "punho_de_jade",
+		"class_id": "monge",
+		"root_id": "padre",
+		"name": "Punho de Jade",
+		"archetype_mold": "aprofundamento",
+		"axes": {
+			"frente": 34,
+			"dano": 88,
+			"sustento": 32,
+			"controle": 68,
+			"apoio": 22,
+			"invocacao": 0
+		},
+		"budget_total": 244,
+		"primary_axis": "dano",
+		"peak_value": 88,
+		"tools": [
+			"Burst",
+			"Interrupt"
+		],
+		"combat_identity": "Combos velozes corpo a corpo que travam conjuracoes e detonam alvos isolados.",
+		"matchup_excels_vs": [
+			"conjuradores_e_alvos_isolados"
+		],
+		"matchup_vulnerable_vs": [
+			"inimigos_a_distancia_e_hordas_dispersas"
+		],
+		"signature_skill_id": "ruptura_de_meridianos",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": -0.015,
+			"poder_pct": 0.12,
+			"defesa_flat": 0,
+			"aceleracao_flat": 0
+		}
+	},
+	"mestre_bebado": {
+		"id": "mestre_bebado",
+		"class_id": "monge",
+		"root_id": "padre",
+		"name": "Mestre Bebado (Stagger)",
+		"archetype_mold": "inversao",
+		"axes": {
+			"frente": 88,
+			"dano": 42,
+			"sustento": 54,
+			"controle": 48,
+			"apoio": 16,
+			"invocacao": 0
+		},
+		"budget_total": 248,
+		"primary_axis": "frente",
+		"peak_value": 88,
+		"tools": [
+			"Threat",
+			"SpikeMit",
+			"Stagger"
+		],
+		"combat_identity": "Unica spec com Stagger: converte impactos letais em dano escalonado ao longo do tempo.",
+		"matchup_excels_vs": [
+			"tankbusters_massivos_que_derrubam_outros_tanques"
+		],
+		"matchup_vulnerable_vs": [
+			"pressao_ininterrupta_sem_pausa_para_purificar_divida"
+		],
+		"signature_skill_id": "respiracao_cambaleante",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": 0.12,
+			"poder_pct": 0.005,
+			"defesa_flat": 13,
+			"aceleracao_flat": 0
+		}
+	},
+	"canalizador_de_ki": {
+		"id": "canalizador_de_ki",
+		"class_id": "monge",
+		"root_id": "padre",
+		"name": "Canalizador de Ki",
+		"archetype_mold": "traducao",
+		"axes": {
+			"frente": 40,
+			"dano": 44,
+			"sustento": 72,
+			"controle": 42,
+			"apoio": 56,
+			"invocacao": 0
+		},
+		"budget_total": 254,
+		"primary_axis": "sustento",
+		"peak_value": 72,
+		"tools": [
+			"HoT",
+			"BuffEcon",
+			"Dispell"
+		],
+		"combat_identity": "Equilibra HoT, limpeza e devolucao de recurso para combatentes proximos.",
+		"matchup_excels_vs": [
+			"composicoes_melee_agressivas"
+		],
+		"matchup_vulnerable_vs": [
+			"salas_que_obrigam_dispersao_total"
+		],
+		"signature_skill_id": "fluxo_das_sete_maos",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": 0.0,
+			"poder_pct": 0.01,
+			"defesa_flat": 0,
+			"aceleracao_flat": 4
+		}
+	},
+	"besta_primordial": {
+		"id": "besta_primordial",
+		"class_id": "druida",
+		"root_id": "naturalista",
+		"name": "Besta Primordial",
+		"archetype_mold": "aprofundamento",
+		"axes": {
+			"frente": 90,
+			"dano": 46,
+			"sustento": 56,
+			"controle": 36,
+			"apoio": 16,
+			"invocacao": 0
+		},
+		"budget_total": 244,
+		"primary_axis": "frente",
+		"peak_value": 90,
+		"tools": [
+			"Threat",
+			"SpikeMit",
+			"HoT"
+		],
+		"combat_identity": "Tanque regenerativo de grande reserva de vida e forte pressao de ameaca.",
+		"matchup_excels_vs": [
+			"ondas_mistas_e_atrito_continuo"
+		],
+		"matchup_vulnerable_vs": [
+			"corte_de_cura_e_picos_fora_de_forma"
+		],
+		"signature_skill_id": "rugido_teluric",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": 0.125,
+			"poder_pct": 0.015,
+			"defesa_flat": 13,
+			"aceleracao_flat": 0
+		}
+	},
+	"tormenta_astral": {
+		"id": "tormenta_astral",
+		"class_id": "druida",
+		"root_id": "naturalista",
+		"name": "Tormenta Astral",
+		"archetype_mold": "inversao",
+		"axes": {
+			"frente": 24,
+			"dano": 86,
+			"sustento": 34,
+			"controle": 68,
+			"apoio": 28,
+			"invocacao": 0
+		},
+		"budget_total": 240,
+		"primary_axis": "dano",
+		"peak_value": 86,
+		"tools": [
+			"DoT",
+			"AoECtrl",
+			"Interrupt"
+		],
+		"combat_identity": "Ciclos solares e lunares para DoT em area, deslocamento forcado e interrupcao.",
+		"matchup_excels_vs": [
+			"combates_de_area_e_movimentacao"
+		],
+		"matchup_vulnerable_vs": [
+			"fases_de_burst_unico_instantaneo"
+		],
+		"signature_skill_id": "eclipse_cadente",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": -0.04,
+			"poder_pct": 0.115,
+			"defesa_flat": 0,
+			"aceleracao_flat": 0
+		}
+	},
+	"seiva_eterna": {
+		"id": "seiva_eterna",
+		"class_id": "druida",
+		"root_id": "naturalista",
+		"name": "Seiva Eterna",
+		"archetype_mold": "traducao",
+		"axes": {
+			"frente": 28,
+			"dano": 20,
+			"sustento": 92,
+			"controle": 54,
+			"apoio": 48,
+			"invocacao": 12
+		},
+		"budget_total": 254,
+		"primary_axis": "sustento",
+		"peak_value": 92,
+		"tools": [
+			"HoT",
+			"Dispell",
+			"AoECtrl"
+		],
+		"combat_identity": "Cura preditiva em camadas (HoTs) aliada a Dispell e aprisionamento por raizes.",
+		"matchup_excels_vs": [
+			"arenas_venenosas_e_desgaste_em_grupo"
+		],
+		"matchup_vulnerable_vs": [
+			"picos_fatais_subitos_sem_hot_preparado"
+		],
+		"signature_skill_id": "floracao_de_raizes",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": -0.03,
+			"poder_pct": -0.05,
+			"defesa_flat": 0,
+			"aceleracao_flat": 2
+		}
+	},
+	"orquestrador_de_totens": {
+		"id": "orquestrador_de_totens",
+		"class_id": "xama",
+		"root_id": "naturalista",
+		"name": "Orquestrador de Totens",
+		"archetype_mold": "aprofundamento",
+		"axes": {
+			"frente": 26,
+			"dano": 30,
+			"sustento": 48,
+			"controle": 46,
+			"apoio": 58,
+			"invocacao": 46
+		},
+		"budget_total": 254,
+		"primary_axis": "apoio",
+		"peak_value": 58,
+		"tools": [
+			"BuffEscala",
+			"BuffCad",
+			"SummonSupport"
+		],
+		"combat_identity": "Totens posicionais deterministicos que amplificam escala e cadencia sem IA erratica.",
+		"matchup_excels_vs": [
+			"arenas_ancoradas_e_defesa_de_ponto"
+		],
+		"matchup_vulnerable_vs": [
+			"trocas_bruscas_constantes_de_posicao"
+		],
+		"signature_skill_id": "circulo_dos_quatro",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": -0.035,
+			"poder_pct": -0.025,
+			"defesa_flat": 0,
+			"aceleracao_flat": 4
+		}
+	},
+	"furia_telurica": {
+		"id": "furia_telurica",
+		"class_id": "xama",
+		"root_id": "naturalista",
+		"name": "Furia Telurica",
+		"archetype_mold": "inversao",
+		"axes": {
+			"frente": 48,
+			"dano": 84,
+			"sustento": 30,
+			"controle": 56,
+			"apoio": 26,
+			"invocacao": 10
+		},
+		"budget_total": 254,
+		"primary_axis": "dano",
+		"peak_value": 84,
+		"tools": [
+			"Interrupt",
+			"Burst",
+			"Purge"
+		],
+		"combat_identity": "Combate elemental de curto alcance focado em burst, interrupcao rapida e Purge.",
+		"matchup_excels_vs": [
+			"elites_bufados_com_casts"
+		],
+		"matchup_vulnerable_vs": [
+			"inimigos_que_evitam_curto_alcance"
+		],
+		"signature_skill_id": "martelo_da_fenda",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": 0.02,
+			"poder_pct": 0.11,
+			"defesa_flat": 0,
+			"aceleracao_flat": 0
+		}
+	},
+	"espirito_de_rocha": {
+		"id": "espirito_de_rocha",
+		"class_id": "xama",
+		"root_id": "naturalista",
+		"name": "Espirito de Rocha",
+		"archetype_mold": "traducao",
+		"axes": {
+			"frente": 72,
+			"dano": 36,
+			"sustento": 60,
+			"controle": 40,
+			"apoio": 34,
+			"invocacao": 18
+		},
+		"budget_total": 260,
+		"primary_axis": "frente",
+		"peak_value": 72,
+		"tools": [
+			"Threat",
+			"SpikeMit",
+			"HoT"
+		],
+		"combat_identity": "Bastiao espiritual e totem ancora para segurar ondas mistas com mitigacao e HoT.",
+		"matchup_excels_vs": [
+			"dano_misto_fisico_e_elemental"
+		],
+		"matchup_vulnerable_vs": [
+			"lutas_altamente_moveis"
+		],
+		"signature_skill_id": "pele_de_basalto",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": 0.08,
+			"poder_pct": -0.01,
+			"defesa_flat": 7,
+			"aceleracao_flat": 0
+		}
+	},
+	"colosso_pactado": {
+		"id": "colosso_pactado",
+		"class_id": "invocador",
+		"root_id": "construtor_ocultista",
+		"name": "Colosso Pactado",
+		"archetype_mold": "aprofundamento",
+		"axes": {
+			"frente": 20,
+			"dano": 34,
+			"sustento": 24,
+			"controle": 38,
+			"apoio": 26,
+			"invocacao": 98
+		},
+		"budget_total": 240,
+		"primary_axis": "invocacao",
+		"peak_value": 98,
+		"tools": [
+			"Threat",
+			"SpikeMit",
+			"Pet"
+		],
+		"combat_identity": "Guardiao central robusto que segura a linha de frente e absorve ameaca sob comando direto.",
+		"matchup_excels_vs": [
+			"manter_boss_longe_de_auras_e_grupos_de_controle"
+		],
+		"matchup_vulnerable_vs": [
+			"dano_direto_no_invocador_ou_queda_do_colosso"
+		],
+		"signature_skill_id": "egide_do_tita",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": -0.05,
+			"poder_pct": -0.015,
+			"defesa_flat": 0,
+			"aceleracao_flat": 0
+		},
+		"has_pet": true
+	},
+	"enxame_do_vazio": {
+		"id": "enxame_do_vazio",
+		"class_id": "invocador",
+		"root_id": "construtor_ocultista",
+		"name": "Enxame do Vazio",
+		"archetype_mold": "inversao",
+		"axes": {
+			"frente": 14,
+			"dano": 78,
+			"sustento": 14,
+			"controle": 42,
+			"apoio": 16,
+			"invocacao": 86
+		},
+		"budget_total": 250,
+		"primary_axis": "invocacao",
+		"peak_value": 86,
+		"tools": [
+			"AoECtrl",
+			"DoT",
+			"Pet"
+		],
+		"combat_identity": "Multiplas entidades leves que espalham corrosao, pressao em area e DoT continuo.",
+		"matchup_excels_vs": [
+			"hordas_e_divisao_de_foco"
+		],
+		"matchup_vulnerable_vs": [
+			"cleave_pesado_direcionado_contra_entidades"
+		],
+		"signature_skill_id": "mare_de_criaturas",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": -0.065,
+			"poder_pct": 0.095,
+			"defesa_flat": 0,
+			"aceleracao_flat": 0
+		},
+		"has_pet": true
+	},
+	"coro_espiritual": {
+		"id": "coro_espiritual",
+		"class_id": "invocador",
+		"root_id": "construtor_ocultista",
+		"name": "Coro Espiritual",
+		"archetype_mold": "traducao",
+		"axes": {
+			"frente": 16,
+			"dano": 22,
+			"sustento": 48,
+			"controle": 40,
+			"apoio": 58,
+			"invocacao": 72
+		},
+		"budget_total": 256,
+		"primary_axis": "invocacao",
+		"peak_value": 72,
+		"tools": [
+			"HoT",
+			"BuffEcon",
+			"Pet"
+		],
+		"combat_identity": "Espiritos ancorados que regeneram aliados (HoT) e devolvem recursos gastos (BuffEcon).",
+		"matchup_excels_vs": [
+			"lutas_longas_em_equipe_organizada"
+		],
+		"matchup_vulnerable_vs": [
+			"picos_fatais_imediatos_sem_cura_burst"
+		],
+		"signature_skill_id": "vigilia_do_coro",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": -0.06,
+			"poder_pct": -0.045,
+			"defesa_flat": 0,
+			"aceleracao_flat": 4
+		},
+		"has_pet": true
+	},
+	"boticario_tatico": {
+		"id": "boticario_tatico",
+		"class_id": "alquimista",
+		"root_id": "construtor_ocultista",
+		"name": "Boticario Tatico",
+		"archetype_mold": "aprofundamento",
+		"axes": {
+			"frente": 20,
+			"dano": 30,
+			"sustento": 68,
+			"controle": 48,
+			"apoio": 82,
+			"invocacao": 10
+		},
+		"budget_total": 258,
+		"primary_axis": "apoio",
+		"peak_value": 82,
+		"tools": [
+			"BurstHeal",
+			"HoT",
+			"Dispell",
+			"BuffReat"
+		],
+		"combat_identity": "Frascos de emergencia para cura imediata, limpeza e buffs condicionais reativos.",
+		"matchup_excels_vs": [
+			"arenas_venenosas_e_contingencias_inesperadas"
+		],
+		"matchup_vulnerable_vs": [
+			"baixa_resistencia_pessoal_sob_foco"
+		],
+		"signature_skill_id": "elixir_de_contingencia",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": -0.05,
+			"poder_pct": -0.025,
+			"defesa_flat": 0,
+			"aceleracao_flat": 10
+		}
+	},
+	"artifice_de_bombas": {
+		"id": "artifice_de_bombas",
+		"class_id": "alquimista",
+		"root_id": "construtor_ocultista",
+		"name": "Artifice de Bombas",
+		"archetype_mold": "inversao",
+		"axes": {
+			"frente": 24,
+			"dano": 86,
+			"sustento": 18,
+			"controle": 64,
+			"apoio": 24,
+			"invocacao": 34
+		},
+		"budget_total": 250,
+		"primary_axis": "dano",
+		"peak_value": 86,
+		"tools": [
+			"AoECtrl",
+			"Terrain",
+			"Debuff"
+		],
+		"combat_identity": "Explosivos quimicos que deixam residuos corrosivos e detonam com fogo ou calor aliados.",
+		"matchup_excels_vs": [
+			"grupos_fechados_e_sinergia_com_fogo"
+		],
+		"matchup_vulnerable_vs": [
+			"inimigos_isolados_de_alta_mobilidade"
+		],
+		"signature_skill_id": "acido_e_polvora",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": -0.04,
+			"poder_pct": 0.115,
+			"defesa_flat": 0,
+			"aceleracao_flat": 0
+		}
+	},
+	"mestre_de_homunculo": {
+		"id": "mestre_de_homunculo",
+		"class_id": "alquimista",
+		"root_id": "construtor_ocultista",
+		"name": "Mestre de Homunculo",
+		"archetype_mold": "traducao",
+		"axes": {
+			"frente": 42,
+			"dano": 44,
+			"sustento": 34,
+			"controle": 38,
+			"apoio": 30,
+			"invocacao": 66
+		},
+		"budget_total": 254,
+		"primary_axis": "invocacao",
+		"peak_value": 66,
+		"tools": [
+			"Threat",
+			"Pet",
+			"BuffReat"
+		],
+		"combat_identity": "Opera em dupla com homunculo adaptativo que segura flancos e evolui ao receber reagentes.",
+		"matchup_excels_vs": [
+			"flancos_divididos_e_combate_adaptativo"
+		],
+		"matchup_vulnerable_vs": [
+			"perda_de_upkeep_do_homunculo"
+		],
+		"signature_skill_id": "catalisador_simbiotico",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": 0.005,
+			"poder_pct": 0.01,
+			"defesa_flat": 0,
+			"aceleracao_flat": 0
+		},
+		"has_pet": true
+	},
+	"artilharia_de_cerco": {
+		"id": "artilharia_de_cerco",
+		"class_id": "engenheiro",
+		"root_id": "construtor_ocultista",
+		"name": "Artilharia de Cerco",
+		"archetype_mold": "aprofundamento",
+		"axes": {
+			"frente": 22,
+			"dano": 92,
+			"sustento": 12,
+			"controle": 38,
+			"apoio": 20,
+			"invocacao": 60
+		},
+		"budget_total": 244,
+		"primary_axis": "dano",
+		"peak_value": 92,
+		"tools": [
+			"Burst",
+			"SummonSupport",
+			"Heat"
+		],
+		"combat_identity": "Canhoes e torres estacionarias que usam o medidor de Calor (Heat) para sequencias devastadoras.",
+		"matchup_excels_vs": [
+			"janelas_controladas_de_burst_alto"
+		],
+		"matchup_vulnerable_vs": [
+			"sobreaquecimento_em_pico_inimigo",
+			"alta_mobilidade_forçada"
+		],
+		"signature_skill_id": "bateria_de_sobrecarga",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": -0.045,
+			"poder_pct": 0.13,
+			"defesa_flat": 0,
+			"aceleracao_flat": 0
+		}
+	},
+	"bastiao_pneumatico": {
+		"id": "bastiao_pneumatico",
+		"class_id": "engenheiro",
+		"root_id": "construtor_ocultista",
+		"name": "Bastiao Pneumaticо",
+		"archetype_mold": "inversao",
+		"axes": {
+			"frente": 82,
+			"dano": 44,
+			"sustento": 32,
+			"controle": 48,
+			"apoio": 26,
+			"invocacao": 22
+		},
+		"budget_total": 254,
+		"primary_axis": "frente",
+		"peak_value": 82,
+		"tools": [
+			"Threat",
+			"SpikeMit",
+			"Heat"
+		],
+		"combat_identity": "Exoesqueleto blindado que troca margem de Calor por escudos termicos e repulsao frontal.",
+		"matchup_excels_vs": [
+			"tankbusters_e_ondas_frontais"
+		],
+		"matchup_vulnerable_vs": [
+			"lutas_sem_janela_de_resfriamento"
+		],
+		"signature_skill_id": "pistao_de_repulsao",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": 0.105,
+			"poder_pct": 0.01,
+			"defesa_flat": 11,
+			"aceleracao_flat": 0
+		}
+	},
+	"arquiteto_de_trilhos": {
+		"id": "arquiteto_de_trilhos",
+		"class_id": "engenheiro",
+		"root_id": "construtor_ocultista",
+		"name": "Arquiteto de Trilhos",
+		"archetype_mold": "traducao",
+		"axes": {
+			"frente": 24,
+			"dano": 36,
+			"sustento": 22,
+			"controle": 76,
+			"apoio": 54,
+			"invocacao": 46
+		},
+		"budget_total": 258,
+		"primary_axis": "controle",
+		"peak_value": 76,
+		"tools": [
+			"AoECtrl",
+			"Terrain",
+			"BuffCad"
+		],
+		"combat_identity": "Instala nos de mobilidade e linhas de fogo que aceleram o grupo e fecham acessos.",
+		"matchup_excels_vs": [
+			"arenas_com_zonas_hostis_e_alta_necessidade_de_movimento"
+		],
+		"matchup_vulnerable_vs": [
+			"combates_parados_sem_ganho_de_geometria"
+		],
+		"signature_skill_id": "rede_de_transposicao",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": -0.04,
+			"poder_pct": -0.01,
+			"defesa_flat": 0,
+			"aceleracao_flat": 4
+		}
+	},
+	"guardiao_da_ampulheta": {
+		"id": "guardiao_da_ampulheta",
+		"class_id": "tecelao_do_tempo",
+		"root_id": "cronista_psiquico",
+		"name": "Guardiao da Ampulheta",
+		"archetype_mold": "aprofundamento",
+		"axes": {
+			"frente": 22,
+			"dano": 34,
+			"sustento": 44,
+			"controle": 62,
+			"apoio": 92,
+			"invocacao": 0
+		},
+		"budget_total": 254,
+		"primary_axis": "apoio",
+		"peak_value": 92,
+		"tools": [
+			"BuffEcon",
+			"BuffCad",
+			"Dispell"
+		],
+		"combat_identity": "Gestor temporal de recargas, devolucao de recurso e limpeza de atrasos.",
+		"matchup_excels_vs": [
+			"grupos_dependentes_de_cooldown_e_recurso"
+		],
+		"matchup_vulnerable_vs": [
+			"duelos_solitarios",
+			"baixa_coordenacao"
+		],
+		"signature_skill_id": "distorcao_de_compasso",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": -0.045,
+			"poder_pct": -0.015,
+			"defesa_flat": 0,
+			"aceleracao_flat": 13
+		}
+	},
+	"entropista_agudo": {
+		"id": "entropista_agudo",
+		"class_id": "tecelao_do_tempo",
+		"root_id": "cronista_psiquico",
+		"name": "Entropista Agudo",
+		"archetype_mold": "inversao",
+		"axes": {
+			"frente": 20,
+			"dano": 90,
+			"sustento": 26,
+			"controle": 60,
+			"apoio": 44,
+			"invocacao": 0
+		},
+		"budget_total": 240,
+		"primary_axis": "dano",
+		"peak_value": 90,
+		"tools": [
+			"Burst",
+			"Interrupt"
+		],
+		"combat_identity": "Acelera o decaimento de marcas ativas e cancela acoes criticas por ruptura temporal.",
+		"matchup_excels_vs": [
+			"janelas_de_execucao_e_interrupcao_precisa"
+		],
+		"matchup_vulnerable_vs": [
+			"erro_de_timing_na_detonacao"
+		],
+		"signature_skill_id": "colapso_instantaneo",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": -0.05,
+			"poder_pct": 0.125,
+			"defesa_flat": 0,
+			"aceleracao_flat": 1
+		}
+	},
+	"medico_de_reversao": {
+		"id": "medico_de_reversao",
+		"class_id": "tecelao_do_tempo",
+		"root_id": "cronista_psiquico",
+		"name": "Medico de Reversao",
+		"archetype_mold": "traducao",
+		"axes": {
+			"frente": 34,
+			"dano": 24,
+			"sustento": 84,
+			"controle": 46,
+			"apoio": 64,
+			"invocacao": 0
+		},
+		"budget_total": 252,
+		"primary_axis": "sustento",
+		"peak_value": 84,
+		"tools": [
+			"BurstHeal",
+			"SpikeMit",
+			"Rewind"
+		],
+		"combat_identity": "Unica spec com Rewind: rebobina HP e estado de um aliado dentro da janela recente.",
+		"matchup_excels_vs": [
+			"one_shots_programados_e_falhas_do_duelista"
+		],
+		"matchup_vulnerable_vs": [
+			"dano_prolongado_alem_da_janela_ou_em_todos_ao_mesmo_tempo"
+		],
+		"signature_skill_id": "rebobinar_estado",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": -0.015,
+			"poder_pct": -0.04,
+			"defesa_flat": 0,
+			"aceleracao_flat": 6
+		}
+	},
+	"regente_de_ilusoes": {
+		"id": "regente_de_ilusoes",
+		"class_id": "encantador",
+		"root_id": "cronista_psiquico",
+		"name": "Regente de Ilusoes",
+		"archetype_mold": "aprofundamento",
+		"axes": {
+			"frente": 24,
+			"dano": 28,
+			"sustento": 26,
+			"controle": 98,
+			"apoio": 64,
+			"invocacao": 18
+		},
+		"budget_total": 258,
+		"primary_axis": "controle",
+		"peak_value": 98,
+		"tools": [
+			"AoECtrl",
+			"Charm",
+			"Interrupt"
+		],
+		"combat_identity": "Pico absoluto de controle da arvore (Mez, Charm e interrupcao em area).",
+		"matchup_excels_vs": [
+			"salas_densas_controlaveis_e_ondas_de_elites"
+		],
+		"matchup_vulnerable_vs": [
+			"chefes_imunes_a_cc"
+		],
+		"signature_skill_id": "teatro_do_desvario",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": -0.04,
+			"poder_pct": -0.03,
+			"defesa_flat": 0,
+			"aceleracao_flat": 6
+		}
+	},
+	"espelho_estilhacado": {
+		"id": "espelho_estilhacado",
+		"class_id": "encantador",
+		"root_id": "cronista_psiquico",
+		"name": "Espelho Estilhacado",
+		"archetype_mold": "inversao",
+		"axes": {
+			"frente": 32,
+			"dano": 76,
+			"sustento": 20,
+			"controle": 56,
+			"apoio": 24,
+			"invocacao": 52
+		},
+		"budget_total": 260,
+		"primary_axis": "dano",
+		"peak_value": 76,
+		"tools": [
+			"Burst",
+			"DoT",
+			"Pet"
+		],
+		"combat_identity": "Cria clones ilusorios que aplicam DoT e estilhacam em explosao psiquica concentrada.",
+		"matchup_excels_vs": [
+			"pressao_continua_seguida_de_detonacao"
+		],
+		"matchup_vulnerable_vs": [
+			"limpeza_rapida_de_clones_antes_do_estouro"
+		],
+		"signature_skill_id": "fissura_de_copias",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": -0.02,
+			"poder_pct": 0.09,
+			"defesa_flat": 0,
+			"aceleracao_flat": 0
+		},
+		"has_pet": true
+	},
+	"ego_blindado": {
+		"id": "ego_blindado",
+		"class_id": "encantador",
+		"root_id": "cronista_psiquico",
+		"name": "Ego Blindado",
+		"archetype_mold": "traducao",
+		"axes": {
+			"frente": 72,
+			"dano": 34,
+			"sustento": 44,
+			"controle": 64,
+			"apoio": 32,
+			"invocacao": 18
+		},
+		"budget_total": 264,
+		"primary_axis": "frente",
+		"peak_value": 72,
+		"tools": [
+			"Threat",
+			"SpikeMit",
+			"Transfer"
+		],
+		"combat_identity": "Tanque psiquico que confunde o foco inimigo e absorve/transfere impactos via barreiras mentais.",
+		"matchup_excels_vs": [
+			"controle_de_aggro_e_divisao_de_impacto"
+		],
+		"matchup_vulnerable_vs": [
+			"pressao_fisica_direta_sustentada_sem_suporte"
+		],
+		"signature_skill_id": "projecao_de_martir",
+		"passive_ids": [],
+		"stat_mods": {
+			"vida_max_pct": 0.08,
+			"poder_pct": -0.015,
+			"defesa_flat": 7,
+			"aceleracao_flat": 0
+		}
+	}
 }

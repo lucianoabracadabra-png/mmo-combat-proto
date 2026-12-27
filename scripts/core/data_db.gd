@@ -43,6 +43,7 @@ func reload_all() -> void:
 	_load_8_20_60()
 	_load_item_system()
 	_load_abilities_core()
+	DataValidator.run(self)
 
 
 func _load_8_20_60() -> void:
@@ -111,23 +112,7 @@ func get_specs_for_class_60(class_id: String) -> Array[Dictionary]:
 
 
 func get_class_data(class_id: String) -> Dictionary:
-	if classes.has(class_id):
-		return classes[class_id]
-	# Fallback synthesis for any of the 20 classes from classes_8_20_60.json
-	var c20: Dictionary = classes_20.get(class_id, {})
-	if c20.is_empty():
-		return {}
-	var range_m := float(c20.get("basic_range_m", 14.0))
-	var root_id := str(c20.get("root_id", "mago"))
-	var template_id := "cavaleiro" if range_m <= 5.0 else ("cacador" if root_id == "arqueiro" else ("invocador" if root_id == "construtor_ocultista" else ("tecelao_tempo" if root_id == "cronista_psiquico" else "elementalista")))
-	var tmpl: Dictionary = classes.get(template_id, {}).duplicate(true)
-	tmpl["id"] = class_id
-	tmpl["root_id"] = root_id
-	tmpl["name"] = str(c20.get("name", class_id))
-	tmpl["role"] = str(c20.get("primary_function", "Híbrido"))
-	tmpl["resource_name"] = str(c20.get("primary_resource", "Recurso"))
-	tmpl["range"] = range_m
-	return tmpl
+	return classes.get(class_id, {})
 
 
 func get_mvp_classes() -> Array[Dictionary]:

@@ -40,6 +40,16 @@ var _threat_table: Dictionary = {} # instance_id -> float
 var _cc_timestamps: Array[float] = []
 var _flash_timer: float = 0.0
 var _base_color: Color = Color(0.9, 0.25, 0.25)
+var _dots: Dictionary = {} # id -> {dps, left, source, element}
+var _dot_tick: float = 0.0
+var _vuln: float = 0.0
+var _vuln_timer: float = 0.0
+var _weaken: float = 0.0
+var _weaken_timer: float = 0.0
+var _charm_timer: float = 0.0
+var _telegraph: Node3D = null
+var _cast_label: Label3D = null
+var _strike_pos: Vector3 = Vector3.ZERO
 
 @onready var mesh_inst: MeshInstance3D = $MeshInstance3D
 
@@ -77,6 +87,12 @@ func configure(cfg: Dictionary, wave_num: int = 1) -> void:
 func _ready() -> void:
 	add_to_group(&"enemies")
 	_apply_visual_scale_and_color()
+	_cast_label = Label3D.new()
+	_cast_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_cast_label.no_depth_test = true
+	_cast_label.pixel_size = 0.012
+	_cast_label.position.y = 2.6 + body_radius
+	add_child(_cast_label)
 
 
 func _apply_visual_scale_and_color() -> void:
@@ -103,6 +119,9 @@ func _physics_process(delta: float) -> void:
 		if _flash_timer <= 0.0 and mesh_inst != null and mesh_inst.material_override is StandardMaterial3D:
 			(mesh_inst.material_override as StandardMaterial3D).albedo_color = _base_color
 
+	_process_statuses(dt)
+	if not is_alive():
+		return
 	_attack_cd_timer = maxf(0.0, _attack_cd_timer - dt)
 	_interrupt_lock_timer = maxf(0.0, _interrupt_lock_timer - dt)
 	if _taunt_timer > 0.0:
@@ -124,20 +143,23 @@ func _physics_process(delta: float) -> void:
 			posture = posture_max
 		return
 
+	if _charm_timer > 0.0:
+		_charm_timer -= dt
+		_act_charmed(dt)
+		return
+
 	var target := _pick_threat_target()
 	if target == null:
 		return
 
 	if state == State.CASTING or state == State.TELEGRAPH:
 		_state_timer -= dt
-		var total := cast_time if state == State.CASTING else telegraph_time
 		if state == State.CASTING:
-			EventBus.cast_bar_updated.emit(self, mob_name + " (Cast)", clampf(1.0 - (_state_timer / maxf(total, 0.01)), 0.0, 1.0), true)
+			var pct := int(100.0 * clampf(1.0 - _state_timer / maxf(cast_time, 0.01), 0.0, 1.0))
+			_cast_label.text = "CONJURANDO %d%%" % pct
 		if _state_timer <= 0.0:
-			if state == State.CASTING:
-				EventBus.cast_bar_updated.emit(self, "", 0.0, false)
-			_execute_attack(target)
-			state = State.CHASE
+			_execute_area_attack()
+			_end_windup()
 		return
 
 	var dist := CombatMath.effective_xz_distance(global_position, target.global_position, body_radius, 0.5)
@@ -145,11 +167,9 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector3.ZERO
 		if _attack_cd_timer <= 0.0:
 			if cast_time > 0.0 and _interrupt_lock_timer <= 0.0:
-				state = State.CASTING
-				_state_timer = cast_time
+				_begin_windup(State.CASTING, cast_time, target.global_position, 3.0)
 			elif telegraph_time > 0.0:
-				state = State.TELEGRAPH
-				_state_timer = telegraph_time
+				_begin_windup(State.TELEGRAPH, telegraph_time, target.global_position, 2.6)
 			else:
 				_execute_attack(target)
 	else:
@@ -159,12 +179,123 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 
 
+func _begin_windup(new_state: State, time: float, pos: Vector3, radius: float) -> void:
+	state = new_state
+	_state_timer = time
+	_strike_pos = Vector3(pos.x, 0.0, pos.z)
+	_telegraph = Vfx.telegraph(radius * (1.5 if is_boss else 1.0), time)
+	get_parent().add_child(_telegraph)
+	_telegraph.global_position = _strike_pos + Vector3(0, 0.07, 0)
+
+
+func _end_windup() -> void:
+	state = State.CHASE if state != State.STAGGER else state
+	_cast_label.text = ""
+	if is_instance_valid(_telegraph):
+		_telegraph.queue_free()
+	_telegraph = null
+
+
+## Acerta quem estiver dentro da área desenhada: sair dela evita o golpe.
+func _execute_area_attack() -> void:
+	_attack_cd_timer = attack_cooldown
+	var radius := (3.0 if state == State.CASTING else 2.6) * (1.5 if is_boss else 1.0)
+	Vfx.burst(get_parent(), _strike_pos, radius, Color(1.0, 0.3, 0.1))
+	for p in get_tree().get_nodes_in_group(&"player") + get_tree().get_nodes_in_group(&"pets"):
+		if CombatMath.effective_xz_distance(_strike_pos, p.global_position, radius, 0.5) <= 0.0:
+			p.take_damage(damage * (1.0 - _weaken), self, "FISICO", false)
+
+
 func _execute_attack(target: Node3D) -> void:
 	_attack_cd_timer = attack_cooldown
 	if target != null and is_instance_valid(target) and target.has_method("take_damage"):
 		var dist := CombatMath.effective_xz_distance(global_position, target.global_position, body_radius, 0.5)
 		if dist <= attack_range + 1.2:
-			target.take_damage(damage, self, "FISICO", false)
+			target.take_damage(damage * (1.0 - _weaken), self, "FISICO", false)
+
+
+func _act_charmed(_dt: float) -> void:
+	var victim: Node3D = null
+	var best := 18.0
+	for e in get_tree().get_nodes_in_group(&"enemies"):
+		var d := global_position.distance_to(e.global_position)
+		if e != self and e.is_alive() and d < best:
+			best = d
+			victim = e
+	if victim == null:
+		return
+	if best - body_radius - victim.body_radius > 1.5:
+		velocity = (victim.global_position - global_position).normalized() * base_speed
+		move_and_slide()
+	elif _attack_cd_timer <= 0.0:
+		_attack_cd_timer = attack_cooldown
+		victim.take_damage(damage, self, "FISICO", false)
+
+
+func _process_statuses(dt: float) -> void:
+	_vuln_timer = maxf(0.0, _vuln_timer - dt)
+	if _vuln_timer <= 0.0:
+		_vuln = 0.0
+	_weaken_timer = maxf(0.0, _weaken_timer - dt)
+	if _weaken_timer <= 0.0:
+		_weaken = 0.0
+	_dot_tick += dt
+	if _dot_tick < 0.5:
+		return
+	_dot_tick -= 0.5
+	for id in _dots.keys():
+		if not is_alive():
+			return
+		var d: Dictionary = _dots[id]
+		d["left"] -= 0.5
+		var src: Node = d["source"] if is_instance_valid(d["source"]) else null
+		take_damage(float(d["dps"]) * 0.5, src, str(d["element"]), false)
+		if d["left"] <= 0.0:
+			_dots.erase(id)
+
+
+func apply_dot(id: String, dps: float, dur: float, source: Node, element: String) -> void:
+	_dots[id] = {"dps": dps, "left": dur, "source": source, "element": element}
+
+
+## Remove os efeitos de dano contínuo e devolve o dano que ainda causariam.
+func consume_dots() -> float:
+	var total := 0.0
+	for d in _dots.values():
+		total += float(d["dps"]) * float(d["left"])
+	_dots.clear()
+	return total
+
+
+func apply_vulnerability(pct: float, dur: float) -> void:
+	_vuln = maxf(_vuln, pct)
+	_vuln_timer = maxf(_vuln_timer, dur)
+
+
+func apply_weaken(pct: float, dur: float) -> void:
+	_weaken = clampf(maxf(_weaken, pct), 0.0, 0.8)
+	_weaken_timer = maxf(_weaken_timer, dur)
+
+
+func apply_charm(dur: float) -> void:
+	if is_boss or is_elite:
+		_damage_posture(dur * 20.0)
+		return
+	_end_windup()
+	_charm_timer = maxf(_charm_timer, dur)
+	EventBus.show_floating_text.emit(global_position + Vector3(0, 1.8, 0), "DOMINADO!", Color(1.0, 0.45, 0.85))
+
+
+func push_from(origin: Vector3, dist: float) -> void:
+	if is_boss:
+		return
+	var dir := global_position - origin
+	dir.y = 0.0
+	move_and_collide(dir.normalized() * dist)
+
+
+func is_casting() -> bool:
+	return state == State.CASTING
 
 
 func _pick_threat_target() -> Node3D:
@@ -192,7 +323,7 @@ func take_damage(amount: float, source: Node = null, element: String = "FISICO",
 	if not is_alive():
 		return
 	var mult := 1.25 if state == State.STAGGER else 1.0
-	var final_dmg := amount * mult
+	var final_dmg := amount * mult * (1.0 + _vuln)
 	hp = maxf(0.0, hp - final_dmg)
 
 	GameState.total_damage_dealt += final_dmg
@@ -205,7 +336,10 @@ func take_damage(amount: float, source: Node = null, element: String = "FISICO",
 
 	if source != null:
 		var sid := source.get_instance_id()
-		_threat_table[sid] = float(_threat_table.get(sid, 0.0)) + final_dmg
+		var threat_mult := 1.0
+		if source.is_in_group(&"player"):
+			threat_mult += float(GameState.get_computed_player_stats().get("ameaca_pct", 0.0)) / 100.0
+		_threat_table[sid] = float(_threat_table.get(sid, 0.0)) + final_dmg * threat_mult
 
 	_flash_timer = 0.07
 	if mesh_inst != null and mesh_inst.material_override is StandardMaterial3D:
@@ -243,11 +377,10 @@ func apply_stun(dur: float) -> void:
 
 func interrupt_cast() -> void:
 	if state == State.CASTING:
-		state = State.CHASE
+		_end_windup()
 		_interrupt_lock_timer = 2.5
 		GameState.total_interrupts += 1
 		EventBus.on_interrupt.emit(null, self)
-		EventBus.cast_bar_updated.emit(self, "", 0.0, false)
 		EventBus.show_floating_text.emit(global_position + Vector3(0, 1.8, 0), "INTERROMPIDO!", Color(0.35, 0.9, 1.0))
 	if is_boss or is_elite:
 		_damage_posture(35.0)
@@ -258,12 +391,14 @@ func _damage_posture(amt: float) -> void:
 		return
 	posture = maxf(0.0, posture - amt)
 	if posture <= 0.0:
+		_end_windup()
 		state = State.STAGGER
 		_state_timer = 4.0
 		EventBus.show_floating_text.emit(global_position + Vector3(0, 2.0, 0), "STAGGER!", Color(1.0, 0.65, 0.1))
 
 
 func _die(killer: Node) -> void:
+	_end_windup()
 	if drops_poison_on_death:
 		var surf := Area3D.new()
 		surf.set_script(SURFACE_SCRIPT)

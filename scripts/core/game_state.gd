@@ -4,7 +4,7 @@ extends Node
 
 var selected_root_id: String = "mago"
 var selected_class_id: String = "elementalista"
-var selected_spec_id: String = "arquiteto_superficies"
+var selected_spec_id: String = "arquiteto_de_superficies"
 
 var level: int = 1
 var exp: int = 0
@@ -22,6 +22,7 @@ var total_kills: int = 0
 var equipment_bonuses: Dictionary = {}
 var set_bonuses: Dictionary = {}
 var active_special_affixes: Array[Dictionary] = []
+var combat_buffs: Dictionary = {}
 
 
 func reset_run() -> void:
@@ -39,6 +40,7 @@ func reset_run() -> void:
 	equipment_bonuses.clear()
 	set_bonuses.clear()
 	active_special_affixes.clear()
+	combat_buffs.clear()
 	EventBus.gold_changed.emit(gold)
 	EventBus.exp_changed.emit(level, exp, CombatMath.xp_for_level(level))
 
@@ -65,6 +67,7 @@ func add_exp(amount: int) -> void:
 		needed = CombatMath.xp_for_level(level)
 		EventBus.status_message.emit("Nível %d alcançado! (+12%% HP, +4 Poder, +3 Defesa)" % level)
 	EventBus.exp_changed.emit(level, exp, needed)
+	get_tree().call_group(&"player", &"recalculate_vitals", false)
 
 
 func get_computed_player_stats() -> Dictionary:
@@ -95,7 +98,14 @@ func get_computed_player_stats() -> Dictionary:
 	velocidade *= (1.0 + float(equipment_bonuses.get("velocidade_mov_pct", 0.0)) / 100.0)
 	velocidade += float(equipment_bonuses.get("velocidade", 0.0))
 
-	return {
+	poder *= 1.0 + float(combat_buffs.get("power_pct", 0.0)) + float(equipment_bonuses.get("roubo_e_poder_pct", 0.0)) / 100.0
+	aceleracao += float(combat_buffs.get("haste", 0.0)) * 100.0
+
+	var out := {}
+	for key in equipment_bonuses.keys():
+		out[key] = float(equipment_bonuses[key])
+	out["roubo_vida_pct"] = float(out.get("roubo_vida_pct", 0.0)) + float(out.get("roubo_e_poder_pct", 0.0))
+	out.merge({
 		"vida_max": maxf(50.0, vida_max),
 		"poder": maxf(5.0, poder),
 		"defesa": maxf(0.0, defesa),
@@ -108,4 +118,5 @@ func get_computed_player_stats() -> Dictionary:
 		"custo_recurso_pct": float(equipment_bonuses.get("custo_recurso_pct", 0.0)),
 		"recurso_max_bonus": float(equipment_bonuses.get("recurso_max", 0.0)),
 		"recurso_regen_bonus": float(equipment_bonuses.get("recurso_regen", 0.0))
-	}
+	}, true)
+	return out

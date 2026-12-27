@@ -39,7 +39,10 @@ static func _apply_reaction(tree: SceneTree, surf: SurfaceNode, rx: Dictionary, 
 	EventBus.on_element_reaction.emit(str(rx.get("id", "")), surf.global_position)
 	EventBus.show_floating_text.emit(surf.global_position + Vector3(0, 1.5, 0), rx_name + "!", Color(0.4, 0.95, 1.0))
 
-	var bonus_dmg := float(rx.get("bonus_damage", 0.0))
+	var stats := GameState.get_computed_player_stats()
+	var scale := (1.0 + float(stats.get("poder", 25.0)) / 100.0) * (1.0 + float(stats.get("dano_reacao_pct", 0.0)) / 100.0)
+	var bonus_dmg := float(rx.get("bonus_damage", 0.0)) * float(rx.get("damage_multiplier", 1.0)) * scale
+	Vfx.burst(surf.get_parent(), surf.global_position, surf.radius, Color(0.6, 0.95, 1.0))
 	var stun_dur := float(rx.get("stun_duration", 0.0))
 	var do_interrupt := bool(rx.get("interrupt", false))
 	var effect_radius := float(rx.get("aoe_radius", surf.radius))
@@ -53,6 +56,8 @@ static func _apply_reaction(tree: SceneTree, surf: SurfaceNode, rx: Dictionary, 
 				enemy.take_damage(bonus_dmg, source, str(rx.get("id", "REACAO")), false)
 			if stun_dur > 0.0 and enemy.has_method("apply_stun"):
 				enemy.apply_stun(stun_dur)
+			if float(rx.get("slow_pct", 0.0)) > 0.0 and enemy.has_method("apply_slow"):
+				enemy.apply_slow(float(rx.get("slow_pct")), float(rx.get("duration", 3.0)))
 			if do_interrupt and enemy.has_method("interrupt_cast"):
 				enemy.interrupt_cast()
 

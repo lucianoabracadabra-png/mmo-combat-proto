@@ -92,15 +92,16 @@ func _physics_process(delta: float) -> void:
 
 
 func _apply_tick() -> void:
+	var source: Node = owner_node if is_instance_valid(owner_node) else null
 	for body in get_overlapping_bodies():
 		if owner_team == "player" and body.is_in_group(&"enemies"):
 			if body.has_method("take_damage") and tick_damage > 0.0:
-				body.take_damage(tick_damage, owner_node, element, false)
+				body.take_damage(tick_damage, source, element, false)
 			if body.has_method("apply_slow") and slow_pct > 0.0:
 				body.apply_slow(slow_pct, tick_rate + 0.15)
 		elif owner_team == "enemy" and (body.is_in_group(&"player") or body.is_in_group(&"pets")):
 			if body.has_method("take_damage") and tick_damage > 0.0:
-				body.take_damage(tick_damage, owner_node, element, false)
+				body.take_damage(tick_damage, source, element, false)
 
 
 func can_react_with(entity_id: int) -> bool:

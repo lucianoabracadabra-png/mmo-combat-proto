@@ -14,11 +14,26 @@ var is_fallen: bool = false
 var _revive_timer: float = 0.0
 var _attack_timer: float = 0.0
 var _forced_target: Node3D = null
+var _buff: float = 0.0
+var _buff_timer: float = 0.0
 
 
 func _ready() -> void:
 	add_to_group(&"pets")
+	max_hp *= 1.0 + _set_bonus()
 	hp = max_hp
+
+
+func _set_bonus() -> float:
+	var bonus := float(GameState.get_computed_player_stats().get("invocacao_poder_pct", 0.0)) / 100.0
+	return bonus + (0.25 if GameState.set_bonuses.has("pacto_sombrio") else 0.0)
+
+
+func apply_buff(pct: float, duration: float) -> void:
+	_buff = pct
+	_buff_timer = duration
+	hp = minf(max_hp, hp + max_hp * 0.25)
+	is_fallen = false
 
 
 func command_attack(target: Node3D) -> void:
@@ -50,6 +65,9 @@ func _physics_process(delta: float) -> void:
 		return
 
 	_attack_timer = maxf(0.0, _attack_timer - dt)
+	_buff_timer -= dt
+	if _buff_timer <= 0.0:
+		_buff = 0.0
 	var target := _resolve_target()
 	if target != null and is_instance_valid(target):
 		var dist := CombatMath.effective_xz_distance(global_position, target.global_position, body_radius, 0.6)
@@ -57,7 +75,7 @@ func _physics_process(delta: float) -> void:
 			velocity = Vector3.ZERO
 			if _attack_timer <= 0.0 and target.has_method("take_damage"):
 				_attack_timer = 1.15
-				target.take_damage(atk_damage, self, "FISICO", false)
+				target.take_damage(atk_damage * (1.0 + _buff + _set_bonus()), self, "FISICO", false)
 		else:
 			var dir := (target.global_position - global_position)
 			dir.y = 0.0

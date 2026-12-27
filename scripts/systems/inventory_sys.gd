@@ -8,6 +8,7 @@ const MAX_BACKPACK := 20
 
 var equipped: Dictionary = {}
 var backpack: Array[Dictionary] = []
+var wave_bonuses: Dictionary = {} # consumíveis que duram uma onda
 
 
 func _ready() -> void:
@@ -15,6 +16,11 @@ func _ready() -> void:
 	EventBus.on_element_reaction.connect(_on_element_reaction)
 	EventBus.on_interrupt.connect(_on_interrupt)
 	EventBus.entity_died.connect(_on_entity_died)
+	EventBus.on_mitigation_end.connect(_on_mitigation_end)
+	EventBus.wave_completed.connect(func(_w: int) -> void:
+		wave_bonuses.clear()
+		_recalculate_bonuses()
+	)
 	reset()
 
 
@@ -30,6 +36,10 @@ func add_item(item_data: Dictionary) -> bool:
 	if item_data.is_empty():
 		return false
 	if str(item_data.get("slot", "")) == "utilidade":
+		if item_data.has("stats"):
+			for key in item_data["stats"]:
+				wave_bonuses[key] = float(wave_bonuses.get(key, 0.0)) + float(item_data["stats"][key])
+			_recalculate_bonuses()
 		if item_data.has("heal_pct"):
 			for p in get_tree().get_nodes_in_group(&"player"):
 				if p.has_method("heal"):
@@ -91,6 +101,9 @@ func _recalculate_bonuses() -> void:
 		if not sid.is_empty():
 			set_counts[sid] = int(set_counts.get(sid, 0)) + 1
 
+	for key in wave_bonuses:
+		totals[key] = float(totals.get(key, 0.0)) + float(wave_bonuses[key])
+
 	var active_4pc: Dictionary = {}
 	for sid in set_counts.keys():
 		var cnt := int(set_counts[sid])
@@ -112,7 +125,14 @@ func _recalculate_bonuses() -> void:
 			p.recalculate_vitals(false)
 
 
+func _on_mitigation_end(entity: Node) -> void:
+	if GameState.set_bonuses.has("forja_de_ferro"):
+		entity.heal(entity.max_hp * 0.08)
+
+
 func _on_element_reaction(_reaction_id: String, _pos: Vector3) -> void:
+	if GameState.set_bonuses.has("eco_elemental"):
+		get_tree().call_group(&"player", &"set_next_skill_bonus", 0.2, 5.0)
 	for sp in GameState.active_special_affixes:
 		if str(sp.get("trigger", "")) == "on_element_reaction" and str(sp.get("action", "")) == "restore_resource":
 			for p in get_tree().get_nodes_in_group(&"player"):
@@ -121,6 +141,15 @@ func _on_element_reaction(_reaction_id: String, _pos: Vector3) -> void:
 
 
 func _on_interrupt(_src: Node, _tgt: Node) -> void:
+	if GameState.set_bonuses.has("ampulheta_quebrada"):
+		for p in get_tree().get_nodes_in_group(&"player"):
+			var cds: Dictionary = p.skill_exec.cooldowns
+			var longest := ""
+			for k in cds:
+				if longest == "" or cds[k] > cds[longest]:
+					longest = k
+			if longest != "":
+				cds[longest] = maxf(0.0, float(cds[longest]) - 2.0)
 	for sp in GameState.active_special_affixes:
 		if str(sp.get("trigger", "")) == "on_interrupt" and str(sp.get("action", "")) == "reduce_all_cd_sec":
 			for p in get_tree().get_nodes_in_group(&"player"):
