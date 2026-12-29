@@ -50,6 +50,8 @@ var _charm_timer: float = 0.0
 var _telegraph: Node3D = null
 var _cast_label: Label3D = null
 var _strike_pos: Vector3 = Vector3.ZERO
+var _dead: bool = false
+var entity_state: EntityState = null
 
 @onready var mesh_inst: MeshInstance3D = $MeshInstance3D
 
@@ -86,6 +88,11 @@ func configure(cfg: Dictionary, wave_num: int = 1) -> void:
 
 func _ready() -> void:
 	add_to_group(&"enemies")
+	entity_state = EntityState.new(mob_name, &"enemy", {"STR": 12, "AGI": 10, "DEX": 10, "INT": 8, "RAC": 8, "PER": 8, "VIT": 14, "VOL": 8, "LUK": 5})
+	entity_state.max_hp = max_hp
+	entity_state.hp = hp
+	entity_state.exp_reward = xp_reward
+	add_child(entity_state)
 	_apply_visual_scale_and_color()
 	_cast_label = Label3D.new()
 	_cast_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -106,7 +113,7 @@ func _apply_visual_scale_and_color() -> void:
 
 
 func is_alive() -> bool:
-	return hp > 0.0
+	return not _dead and hp > 0.0
 
 
 func _physics_process(delta: float) -> void:
@@ -398,6 +405,11 @@ func _damage_posture(amt: float) -> void:
 
 
 func _die(killer: Node) -> void:
+	if _dead:
+		return # P0 FIX: garante morte, XP e loot exatamente uma vez!
+	_dead = true
+	if entity_state != null:
+		entity_state.finalize_death(null)
 	_end_windup()
 	if drops_poison_on_death:
 		var surf := Area3D.new()

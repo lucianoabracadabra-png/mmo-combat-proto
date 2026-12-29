@@ -19,6 +19,9 @@ script/source = "extends Node3D
 func _ready() -> void:
 	wave_mgr.setup(entities_root)
 	hud.bind_systems(wave_mgr, inv_sys, market_sys)
+	# Interacao ambiental funcional: bacia de agua + caixa destrutivel
+	EnvironmentInteraction.spawn_water_basin(entities_root, Vector3(0, 0, -6), 5.5)
+	EnvironmentInteraction.spawn_destructible_crate(entities_root, Vector3(-7, 0, -4), 60.0)
 	EventBus.run_victory.connect(func(w: int) -> void:
 		hud.status_label.text = \"VITÓRIA NA ONDA %d! Clique em INICIAR ONDA %d para Endless.\" % [w, w + 1]
 		GameState.endless_mode = true

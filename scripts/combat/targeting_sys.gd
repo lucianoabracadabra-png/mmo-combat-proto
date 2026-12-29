@@ -3,8 +3,8 @@ extends Node3D
 
 ## Separate raycast targeting (Enemies|Interactables vs GroundRaycast) + ground reticle + Tab cycling.
 
-const MASK_CLICKABLE := (1 << 3) | (1 << 4) # Layer 4 (Enemies) | Layer 5 (Interactables)
-const MASK_GROUND := (1 << 5)              # Layer 6 (GroundRaycast)
+const MASK_CLICKABLE := (1 << 1) | (1 << 2) | (1 << 3) | (1 << 4) # Player | Pets/Allies | Enemies | Interactables
+const MASK_GROUND := (1 << 5)                                      # Layer 6 (GroundRaycast)
 
 var current_target: Node3D = null
 var ground_reticle_active: bool = false
@@ -66,6 +66,14 @@ func _process(_delta: float) -> void:
 		_target_ring.global_position = Vector3(current_target.global_position.x, 0.06, current_target.global_position.z)
 		var r := float(current_target.get("body_radius")) if current_target.get("body_radius") != null else 0.7
 		_target_ring.scale = Vector3(r + 0.25, 1.0, r + 0.25)
+		var ring_mat := _target_ring.material_override as StandardMaterial3D
+		if ring_mat != null:
+			if current_target.is_in_group(&"enemies"):
+				ring_mat.albedo_color = Color(0.95, 0.25, 0.25, 0.9)
+			elif current_target.is_in_group(&"pets") or current_target.is_in_group(&"player") or current_target.is_in_group(&"allies"):
+				ring_mat.albedo_color = Color(0.25, 0.95, 0.45, 0.9)
+			else:
+				ring_mat.albedo_color = Color(0.95, 0.80, 0.22, 0.9)
 	else:
 		_target_ring.visible = false
 

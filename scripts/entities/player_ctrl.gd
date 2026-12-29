@@ -37,6 +37,8 @@ var _hot_tick: float = 0.0
 var _next_skill_bonus: float = 0.0
 var _next_skill_timer: float = 0.0
 var _dead: bool = false
+var _in_thorns: bool = false
+var entity_state: EntityState = null
 
 @onready var cam_pivot: Node3D = $CamPivot
 @onready var spring_arm: SpringArm3D = $CamPivot/SpringArm3D
@@ -48,6 +50,9 @@ var _dead: bool = false
 
 func _ready() -> void:
 	add_to_group(&"player")
+	entity_state = EntityState.new("Jogador", &"player", {"STR": 18, "AGI": 16, "DEX": 16, "INT": 18, "RAC": 14, "PER": 14, "VIT": 16, "VOL": 14, "LUK": 12})
+	entity_state.controller_type = &"human"
+	add_child(entity_state)
 	skill_exec.setup(self)
 	_load_build_from_state()
 	_spawn_pet_if_needed()
@@ -74,7 +79,6 @@ func _load_build_from_state() -> void:
 
 func recalculate_vitals(reset_to_full: bool = false) -> void:
 	var stats := GameState.get_computed_player_stats()
-	var old_max := max_hp
 	max_hp = float(stats.get("vida_max", 180.0))
 	max_resource = float(DataDB.get_class_data(GameState.selected_class_id).get("resource_max", 100.0)) + float(stats.get("recurso_max_bonus", 0.0))
 	if resource_mode == "heat":
@@ -82,7 +86,11 @@ func recalculate_vitals(reset_to_full: bool = false) -> void:
 	if reset_to_full:
 		hp = max_hp
 	else:
-		hp = minf(max_hp, hp + maxf(0.0, max_hp - old_max))
+		# P0.3 FIX: equipar/desequipar ou recalcular vitais NUNCA gera HP gratuito!
+		hp = minf(hp, max_hp)
+	if entity_state != null:
+		entity_state.max_hp = max_hp
+		entity_state.hp = hp
 	_emit_vitals()
 
 
@@ -134,6 +142,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		if picked != null and picked.is_in_group(&"enemies"):
 			targeting.set_target(picked)
 			_auto_attack_enabled = true
+		elif picked != null and (picked.is_in_group(&"pets") or picked.is_in_group(&"allies") or picked == self):
+			targeting.set_target(picked)
+			_auto_attack_enabled = false
 		elif picked != null and picked.has_method("interact"):
 			picked.interact(self)
 		else:
@@ -334,9 +345,12 @@ func _lose_hp(amount: float) -> void:
 	if _dead:
 		return
 	hp = maxf(0.0, hp - amount)
+	if entity_state != null:
+		entity_state.hp = hp
 	_emit_vitals()
 	if hp <= 0.0:
 		_dead = true
+		skill_exec.cancel_cast() # P0.1 FIX: morte interrompe conjuracao e timers!
 		EventBus.run_defeat.emit(GameState.current_wave)
 
 
@@ -395,8 +409,10 @@ func take_damage(amount: float, source: Node = null, _element: String = "FISICO"
 		var delayed := final_dmg * minf(buff_value("stagger"), 0.8)
 		_stagger_pool += delayed
 		final_dmg -= delayed
-	if buff_value("thorns") > 0.0 and source != null and source.is_in_group(&"enemies"):
+	if buff_value("thorns") > 0.0 and not _in_thorns and source != null and source.is_in_group(&"enemies"):
+		_in_thorns = true
 		source.take_damage(amount * buff_value("thorns"), self, "FISICO", false)
+		_in_thorns = false
 	if final_dmg <= 0.0:
 		return
 	EventBus.show_floating_text.emit(global_position + Vector3(0, 1.8, 0), "-%d" % int(round(final_dmg)), Color(1.0, 0.3, 0.3))

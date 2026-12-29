@@ -9,8 +9,10 @@ var cooldowns: Dictionary = {}
 var gcd_left: float = 0.0
 var gcd_total: float = 1.0
 var queued_skill_id: String = ""
+var queued_target_ref: WeakRef = null
 var queued_ground_pos: Vector3 = Vector3.ZERO
 var has_queued: bool = false
+var cast_generation: int = 0
 
 var is_casting: bool = false
 var cast_skill_id: String = ""
@@ -30,14 +32,18 @@ func reset_all_cooldowns() -> void:
 	cooldowns.clear()
 	gcd_left = 0.0
 	has_queued = false
+	queued_target_ref = null
 	is_casting = false
+	cast_generation += 1
 	EventBus.skill_cooldowns_updated.emit(cooldowns, gcd_left, gcd_total)
 
 
 func cancel_cast() -> void:
+	cast_generation += 1 # Invalida timers multi-hit pendentes de casts interrompidos!
 	if not is_casting:
 		return
 	is_casting = false
+	cast_target = null
 	gcd_left = 0.0
 	EventBus.cast_bar_updated.emit(_owner_player, "", 0.0, false)
 
@@ -56,12 +62,18 @@ func tick(delta: float) -> void:
 			is_casting = false
 			EventBus.cast_bar_updated.emit(_owner_player, "", 0.0, false)
 			var needs_target := str(skill.get("targeting", "self")) == "unit_enemy"
-			if not needs_target or is_instance_valid(cast_target):
-				_commit(skill, cast_target if is_instance_valid(cast_target) else null, cast_ground_pos)
+			if not needs_target or (cast_target != null and is_instance_valid(cast_target) and (not cast_target.has_method("is_alive") or cast_target.is_alive())):
+				if _owner_player.can_pay(get_cost(skill)):
+					_commit(skill, cast_target if is_instance_valid(cast_target) else null, cast_ground_pos)
+			else:
+				gcd_left = 0.0 # Alvo morreu durante cast: devolve GCD sem cobrar recurso/recarga!
 
 	if has_queued and gcd_left <= 0.0 and not is_casting:
 		has_queued = false
-		try_cast(queued_skill_id, _owner_player.get_current_target(), queued_ground_pos)
+		# Preserva o ALVO ORIGINAL capturado ao enfileirar (P0.10)!
+		var q_target: Node3D = queued_target_ref.get_ref() if queued_target_ref != null else null
+		queued_target_ref = null
+		try_cast(queued_skill_id, q_target, queued_ground_pos)
 
 	EventBus.skill_cooldowns_updated.emit(cooldowns, gcd_left, gcd_total)
 
@@ -81,6 +93,7 @@ func try_cast(skill_id: String, target: Node3D, ground_pos: Vector3 = Vector3.ZE
 	if uses_gcd and gcd_left > 0.0:
 		if gcd_left <= float(DataDB.get_abilities_meta().get("input_buffer_sec", 0.22)):
 			queued_skill_id = skill_id
+			queued_target_ref = weakref(target) if target != null else null
 			queued_ground_pos = ground_pos
 			has_queued = true
 		return false

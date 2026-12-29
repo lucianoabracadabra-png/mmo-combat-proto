@@ -54,9 +54,15 @@ static func resolve(player: Node3D, skill: Dictionary, target: Node3D, ground_po
 		"ground_cone_or_line":
 			var dir := ground_pos - player.global_position
 			dir.y = 0.0
-			dir = dir.normalized()
+			if dir.length_squared() < 0.0001:
+				var bm := player.get_node_or_null("BodyMesh") as Node3D
+				dir = Vector3(sin(bm.rotation.y), 0.0, cos(bm.rotation.y)) if bm != null else Vector3.FORWARD
+			else:
+				dir = dir.normalized()
 			var length := float(skill.get("range", 10.0))
 			for enemy in player.get_tree().get_nodes_in_group(&"enemies"):
+				if not is_instance_valid(enemy) or not enemy.is_alive():
+					continue
 				var to: Vector3 = enemy.global_position - player.global_position
 				to.y = 0.0
 				var inside := false
@@ -71,6 +77,14 @@ static func resolve(player: Node3D, skill: Dictionary, target: Node3D, ground_po
 				var p := player.global_position + dir * (length * i / 4.0)
 				Vfx.burst(player.get_parent(), p, 0.6 + i * 0.35, color)
 				ElementalSys.trigger_area_element(player.get_tree(), p, 1.2, element, player)
+		"unit_ally", "unit_ally_or_self":
+			var ally: Node3D = target if (target != null and is_instance_valid(target) and (target.is_in_group(&"pets") or target.is_in_group(&"allies"))) else player
+			var heal_amt := float(skill.get("heal_amount", 0.0)) + float(stats.get("poder", 25.0)) * float(skill.get("heal_coef", 0.6))
+			if heal_amt > 0.0 and ally.has_method("heal"):
+				ally.heal(heal_amt)
+			elif heal_amt > 0.0 and ally == player:
+				pass # _apply_self ja curou o player
+			Vfx.burst(player.get_parent(), ally.global_position, 1.8, Color(0.35, 1.0, 0.55))
 		"pet_command":
 			for pet in player.get_tree().get_nodes_in_group(&"pets"):
 				pet.command_attack(target)
@@ -113,13 +127,24 @@ static func _apply_self(player: Node3D, skill: Dictionary, stats: Dictionary) ->
 
 static func _repeat(player: Node3D, skill: Dictionary, action: Callable) -> void:
 	action.call()
+	var gen: int = int(player.skill_exec.cast_generation) if player.get("skill_exec") != null else 0
+	var p_ref: WeakRef = weakref(player)
 	for i in range(1, int(skill.get("hits", 1))):
-		# Timer filho do jogador: desaparece junto com ele ao trocar de cena.
+		# Timer guarda geracao do cast e vida do conjurador: se interrompido ou morto, NAO dispara!
 		var timer := Timer.new()
 		timer.one_shot = true
 		timer.wait_time = i * float(skill.get("hit_interval", 0.3))
 		timer.autostart = true
-		timer.timeout.connect(action)
+		timer.timeout.connect(func() -> void:
+			var who: Node3D = p_ref.get_ref()
+			if who == null or not who.is_inside_tree():
+				return
+			if who.get("_dead") == true:
+				return
+			if who.get("skill_exec") != null and int(who.skill_exec.cast_generation) != gen:
+				return
+			action.call()
+		)
 		timer.timeout.connect(timer.queue_free)
 		player.add_child(timer)
 

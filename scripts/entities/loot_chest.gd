@@ -21,15 +21,20 @@ func _ready() -> void:
 func interact(_player: Node3D) -> void:
 	if is_opened:
 		return
-	is_opened = true
-	GameState.add_gold(reward_gold)
 	var src_key := "chest_rare" if GameState.current_wave == 5 else "chest_normal"
 	var item := ItemGenerator.generate_item(src_key, GameState.selected_root_id, GameState.selected_class_id, GameState.current_wave)
 	if item.is_empty() and not reward_item_id.is_empty():
 		item = DataDB.get_item(reward_item_id)
+	var added := false
 	if not item.is_empty():
 		var inv_nodes := get_tree().get_nodes_in_group(&"inventory_sys")
 		if not inv_nodes.is_empty() and inv_nodes[0].has_method("add_item"):
-			inv_nodes[0].add_item(item)
-		EventBus.status_message.emit("Baú aberto: +%d Ouro e %s (%s)!" % [reward_gold, str(item.get("name", "Item")), str(item.get("rarity_name", "Comum"))])
+			added = bool(inv_nodes[0].add_item(item))
+	if not item.is_empty() and not added:
+		# P0.2 FIX: nunca perde item silenciosamente quando mochila esta cheia!
+		EventBus.status_message.emit("Mochila cheia! Item '%s' preservado no baú." % str(item.get("name", "Item")))
+		return
+	is_opened = true
+	GameState.add_gold(reward_gold)
+	EventBus.status_message.emit("Baú aberto: +%d Ouro e %s (%s)!" % [reward_gold, str(item.get("name", "Item")), str(item.get("rarity_name", "Comum"))])
 	queue_free()
