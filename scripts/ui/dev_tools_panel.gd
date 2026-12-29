@@ -6,7 +6,7 @@ var _info_label: Label = null
 var _log_label: Label = null
 var _rank_val: int = 6
 var _ref_val: int = 7
-var _difficulty: DifficultyConfig.Mode = DifficultyConfig.Mode.NORMAL
+var _preview: Window
 
 
 func _ready() -> void:
@@ -27,10 +27,11 @@ func _build_ui() -> void:
 	scroll.add_child(vbox)
 
 	var title := Label.new()
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title.text = "DEV TOOLS [F1] — Cidades Perdidas (Separado da progressão)"
 	vbox.add_child(title)
 
-	var row1 := HBoxContainer.new()
+	var row1 := HFlowContainer.new()
 	var btn_ref := Button.new()
 	btn_ref.text = "Simular R%d +%d" % [_rank_val, _ref_val]
 	btn_ref.pressed.connect(func() -> void:
@@ -48,19 +49,31 @@ func _build_ui() -> void:
 	row1.add_child(btn_cycle_ref)
 
 	var btn_diff := Button.new()
-	btn_diff.text = "Dif: NORMAL"
+	btn_diff.name = "DifficultyButton"
+	btn_diff.text = "Próximos inimigos: " + str(DifficultyConfig.get_config(GameState.difficulty)["name"])
 	btn_diff.pressed.connect(func() -> void:
-		_difficulty = ((_difficulty + 1) % 3) as DifficultyConfig.Mode
-		btn_diff.text = "Dif: %s" % str(DifficultyConfig.get_config(_difficulty)["name"]).to_upper()
+		GameState.difficulty = ((GameState.difficulty + 1) % 3) as DifficultyConfig.Mode
+		btn_diff.text = "Próximos inimigos: " + str(DifficultyConfig.get_config(GameState.difficulty)["name"])
 	)
 	row1.add_child(btn_diff)
 	vbox.add_child(row1)
 
-	var row2 := HBoxContainer.new()
+	var row2 := HFlowContainer.new()
 	var btn_showcase := Button.new()
+	btn_showcase.name = "ShowcaseButton"
 	btn_showcase.text = "Abrir Vitrine +0..+10"
 	btn_showcase.pressed.connect(func() -> void:
-		get_tree().change_scene_to_file("res://scenes/dev/enrichment_showcase.tscn")
+		if is_instance_valid(_preview):
+			_preview.grab_focus()
+			return
+		_preview = Window.new()
+		_preview.title = "Enriquecimento · A arena continua ativa"
+		_preview.own_world_3d = true
+		_preview.size = Vector2i(960, 540)
+		_preview.close_requested.connect(_preview.queue_free)
+		add_child(_preview)
+		_preview.add_child(preload("res://scenes/dev/enrichment_showcase.tscn").instantiate())
+		_preview.popup_centered()
 	)
 	row2.add_child(btn_showcase)
 
@@ -83,7 +96,8 @@ func _build_ui() -> void:
 	vbox.add_child(_info_label)
 
 	var log_title := Label.new()
-	log_title.text = "=== Combat Log Detalhado ==="
+	log_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title.text = "=== Combat Log Detalhado ==="
 	vbox.add_child(log_title)
 
 	_log_label = Label.new()

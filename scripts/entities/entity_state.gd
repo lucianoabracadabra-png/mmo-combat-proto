@@ -256,7 +256,7 @@ func begin_rescue(rescuer: EntityState, in_safe_zone: bool, has_support_skill: b
 
 
 func complete_rescue(hp_pct: float = 0.35) -> bool:
-	if life_state != LifeState.BEING_RESCUED and life_state != LifeState.DOWNED:
+	if life_state != LifeState.BEING_RESCUED:
 		return false
 	life_state = LifeState.ALIVE
 	hp = maxf(1.0, max_hp * clampf(hp_pct, 0.05, 1.0))

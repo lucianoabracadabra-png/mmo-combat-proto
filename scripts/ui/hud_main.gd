@@ -45,6 +45,10 @@ func _ready() -> void:
 	EventBus.player_vitals_changed.connect(_on_vitals_changed)
 	EventBus.target_changed.connect(_on_target_changed)
 	EventBus.damage_dealt.connect(_on_damage_dealt)
+	EventBus.heal_applied.connect(func(_source: Node, target: Node, _amount: float) -> void:
+		if target == _current_target:
+			_update_target_label()
+	)
 	EventBus.cast_bar_updated.connect(_on_cast_bar_updated)
 	EventBus.skill_cooldowns_updated.connect(_on_cooldowns_updated)
 	EventBus.gold_changed.connect(func(g: int) -> void: gold_label.text = "Ouro: %d" % g)
@@ -146,11 +150,11 @@ func _on_cooldowns_updated(cds: Dictionary, gcd_left: float, _gcd_total: float) 
 		var cd := float(cds.get(sid, 0.0))
 		var label := "[%d] %s" % [i + 1, str(sk.get("name", sid))]
 		if cd > 0.0:
-			label += " (%.1fs)" % cd
+			label = "%.1fs  %s" % [cd, label]
 		elif gcd_left > 0.0 and bool(sk.get("gcd", true)):
-			label += " (GCD)"
+			label = "GCD  " + label
 		_skill_buttons[i].text = label
-		_skill_buttons[i].tooltip_text = str(sk.get("description", ""))
+		_skill_buttons[i].tooltip_text = "%s\n%s" % [sk.get("name", sid), sk.get("description", "")]
 
 
 func _format_item_tooltip(item: Dictionary) -> String:

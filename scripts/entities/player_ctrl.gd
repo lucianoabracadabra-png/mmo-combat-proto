@@ -82,6 +82,9 @@ func _ready() -> void:
 	_spawn_pet_if_needed()
 
 
+var starter_weapon: EquipmentInstance
+
+
 func _init_entity_state() -> void:
 	if entity_state != null:
 		return
@@ -104,9 +107,22 @@ func _init_entity_state() -> void:
 		"base_damage_min": 12.0,
 		"base_damage_max": 22.0
 	})
+	starter_weapon = starter
 	entity_state.equipment["main_hand"] = starter
 	entity_state.recompute_derived_stats(true)
 	entity_state.died_once.connect(_on_entity_died_once)
+	entity_state.life_state_changed.connect(func(es: EntityState, _state: int) -> void:
+		if es.is_alive():
+			return
+		velocity = Vector3.ZERO
+		_orbiting = false
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		action_sys.on_owner_died()
+		skill_exec.has_queued = false
+		skill_exec.cancel_cast()
+		if targeting.ground_reticle_active:
+			targeting.cancel_ground_reticle()
+	)
 	add_child(entity_state)
 	action_sys = ActionSystem.new(entity_state)
 
@@ -179,6 +195,8 @@ func _spawn_pet_if_needed() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if entity_state == null or not entity_state.is_alive():
+		return
 	if event.is_action_pressed("camera_orbit"):
 		if targeting.ground_reticle_active:
 			targeting.cancel_ground_reticle()
@@ -249,6 +267,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _trigger_skill(skill_id: String) -> void:
+	if entity_state == null or not entity_state.is_alive():
+		return
 	var skill := DataDB.get_skill(skill_id)
 	if skill.is_empty():
 		return
@@ -264,6 +284,8 @@ func _physics_process(delta: float) -> void:
 
 	if entity_state != null:
 		entity_state.tick_effects(dt)
+		if not entity_state.is_alive():
+			return
 	if action_sys != null:
 		action_sys.tick(dt)
 
@@ -318,6 +340,8 @@ func _physics_process(delta: float) -> void:
 
 ## Ataques basicos usam ActionSystem.try_weapon_attack (cadencia real por mao <= 2.0/s!).
 func _try_basic_attack() -> void:
+	if entity_state == null or not entity_state.is_alive():
+		return
 	var target := targeting.current_target
 	if target == null or not is_instance_valid(target) or (target.has_method("is_alive") and not target.is_alive()):
 		return
@@ -345,6 +369,8 @@ func _try_basic_attack() -> void:
 
 
 func use_slot(index: int) -> void:
+	if entity_state == null or not entity_state.is_alive():
+		return
 	if index < skill_ids.size():
 		_trigger_skill(skill_ids[index])
 	elif index == 4 and not signature_skill_id.is_empty():
@@ -483,12 +509,14 @@ func heal(amount: float) -> void:
 	var scaled := amount * (1.0 + float(GameState.get_computed_player_stats().get("sustento_cura_pct", 0.0)) / 100.0)
 	var gained := entity_state.apply_heal(scaled)
 	GameState.total_healing_done += gained
+	if gained > 0.0:
+		EventBus.heal_applied.emit(self, self, gained)
 	EventBus.show_floating_text.emit(global_position + Vector3(0, 1.8, 0), "+%d" % int(round(gained)), Color(0.3, 1.0, 0.45))
 	_emit_vitals()
 
 
 func take_damage(amount: float, source: Node = null, element: String = "FISICO", _is_crit: bool = false) -> void:
-	if _dead or entity_state == null:
+	if _dead or entity_state == null or not entity_state.is_alive():
 		return
 	var d_st := entity_state.get_stats()
 	var res := CombatRules.resolve_attack({
@@ -515,6 +543,7 @@ func take_damage(amount: float, source: Node = null, element: String = "FISICO",
 		EventBus.show_floating_text.emit(global_position + Vector3(0, 1.8, 0), "ESQUIVA", Color(0.8, 0.9, 1.0))
 		return
 	var final_dmg := float(res["final_damage"])
+	var absorbed := float(res["shield_absorbed"])
 	if buff_value("stagger") > 0.0:
 		var delayed := final_dmg * minf(buff_value("stagger"), 0.8)
 		_stagger_pool += delayed
@@ -524,9 +553,11 @@ func take_damage(amount: float, source: Node = null, element: String = "FISICO",
 		source.take_damage(amount * buff_value("thorns"), self, "FISICO", false)
 		_in_thorns = false
 	if final_dmg <= 0.0:
+		if absorbed > 0.0:
+			_lose_hp(absorbed)
 		return
 	EventBus.show_floating_text.emit(global_position + Vector3(0, 1.8, 0), "-%d" % int(round(final_dmg)), Color(1.0, 0.3, 0.3))
-	_lose_hp(final_dmg)
+	_lose_hp(final_dmg + absorbed)
 
 
 func trigger_rewind() -> void:

@@ -124,8 +124,7 @@ func tick(delta: float, rng: RandomNumberGenerator = null) -> void:
 		hand_timers[hand] = maxf(0.0, float(hand_timers[hand]) - dt)
 
 	if not owner.is_alive():
-		if not current_action.is_empty():
-			on_owner_died()
+		on_owner_died()
 		return
 
 	if is_busy():
@@ -257,7 +256,11 @@ static func resolve_entity_hit(
 	var procs_triggered: Array[String] = []
 
 	if str(res["outcome"]) in ["HIT", "CRIT", "BLOCKED", "ABSORBED"]:
-		defender.apply_damage(float(res["final_damage"]), attacker, bool(extra_params.get("allow_downed", false)), causal_id)
+		# apply_damage consome o escudo. Reconstituir o valor anterior a absorcao.
+		var incoming := float(res["final_damage"]) + float(res["shield_absorbed"])
+		var before := defender.hp
+		defender.apply_damage(incoming, attacker, bool(extra_params.get("allow_downed", false)), causal_id)
+		res["final_damage"] = maxf(0.0, before - defender.hp)
 		# Procs LOCAIS pertencem exclusivamente a arma usada naquela mao!
 		var local_procs: Array = cfg.get("local_procs", [])
 		for pr in local_procs:

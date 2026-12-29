@@ -11,6 +11,15 @@ var backpack: Array[Dictionary] = []
 var wave_bonuses: Dictionary = {} # consumíveis que duram uma onda
 
 
+# O inventario da arena pertence ao personagem local, nunca a todo o grupo.
+@export var actor_path: NodePath = ^"../../Entities/Player"
+
+
+func _recipients() -> Array:
+	var actor := get_node_or_null(actor_path)
+	return [actor] if actor != null else []
+
+
 func _ready() -> void:
 	add_to_group(&"inventory_sys")
 	EventBus.on_element_reaction.connect(_on_element_reaction)
@@ -41,7 +50,7 @@ func add_item(item_data: Dictionary) -> bool:
 				wave_bonuses[key] = float(wave_bonuses.get(key, 0.0)) + float(item_data["stats"][key])
 			_recalculate_bonuses()
 		if item_data.has("heal_pct"):
-			for p in get_tree().get_nodes_in_group(&"player"):
+			for p in _recipients():
 				if p.has_method("heal"):
 					var max_hp := float(GameState.get_computed_player_stats().get("vida_max", 180.0))
 					p.heal(max_hp * float(item_data["heal_pct"]))
@@ -120,7 +129,7 @@ func _recalculate_bonuses() -> void:
 	GameState.equipment_bonuses = totals
 	GameState.set_bonuses = active_4pc
 	GameState.active_special_affixes = specials
-	for p in get_tree().get_nodes_in_group(&"player"):
+	for p in _recipients():
 		var p_es: EntityState = p.get("entity_state") if p.get("entity_state") is EntityState else null
 		if p_es != null:
 			# Sincroniza instancias reais EquipmentInstance na EntityState do jogador!
@@ -131,41 +140,49 @@ func _recalculate_bonuses() -> void:
 				if not it_d.is_empty():
 					var opts: Array[Dictionary] = []
 					var st_d: Dictionary = it_d.get("stats", {})
+					var as_weapon: bool = s_key == "arma" or (s_key == "offhand" and bool(it_d.get("is_weapon", false)))
 					for k in st_d.keys():
+						if k == "defesa" and not as_weapon and s_key in ["offhand", "elmo", "armadura"] and not it_d.has("base_value"):
+							continue
 						opts.append({"stat": str(k), "value": float(st_d[k]), "eligible_for_excellence": true})
-					var eq_inst := EquipmentInstance.create(str(it_d.get("base_id", it_d.get("id", s_key))), {
-						"name": str(it_d.get("name", s_key)),
-						"slot": "arma" if s_key == "arma" else s_key,
-						"rank": maxi(1, int(it_d.get("rarity_rank", 1))),
-						"refinement": int(it_d.get("refinement", 0)),
-						"base_value": float(st_d.get("poder", st_d.get("defesa", 12.0))),
-						"native_options": opts
-					})
+					var cfg := it_d.duplicate(true)
+					cfg["slot"] = "arma" if as_weapon else s_key
+					cfg["rank"] = int(it_d.get("rarity_rank", it_d.get("rank", 1)))
+					cfg["base_value"] = float(it_d.get("base_value", st_d.get("poder" if as_weapon else "defesa", 12.0 if as_weapon else 0.0)))
+					cfg["native_options"] = it_d.get("native_options", opts)
+					var eq_inst := EquipmentInstance.create(str(it_d.get("base_id", it_d.get("id", s_key))), cfg)
+					if not str(it_d.get("instance_id", "")).is_empty():
+						eq_inst.instance_id = str(it_d["instance_id"])
+					else:
+						it_d["instance_id"] = eq_inst.instance_id
 					p_es.equipment[dest_slot] = eq_inst
-				elif s_key != "arma":
+				elif s_key == "arma" and p is PlayerCtrl:
+					p_es.equipment[dest_slot] = p.starter_weapon
+				else:
 					p_es.equipment[dest_slot] = null
 		if p.has_method("recalculate_vitals"):
 			p.recalculate_vitals(false)
 
 
 func _on_mitigation_end(entity: Node) -> void:
-	if GameState.set_bonuses.has("forja_de_ferro"):
+	if entity in _recipients() and GameState.set_bonuses.has("forja_de_ferro"):
 		entity.heal(entity.max_hp * 0.08)
 
 
 func _on_element_reaction(_reaction_id: String, _pos: Vector3) -> void:
 	if GameState.set_bonuses.has("eco_elemental"):
-		get_tree().call_group(&"player", &"set_next_skill_bonus", 0.2, 5.0)
+		for p in _recipients():
+			p.set_next_skill_bonus(0.2, 5.0)
 	for sp in GameState.active_special_affixes:
 		if str(sp.get("trigger", "")) == "on_element_reaction" and str(sp.get("action", "")) == "restore_resource":
-			for p in get_tree().get_nodes_in_group(&"player"):
+			for p in _recipients():
 				if p.has_method("gain_resource"):
 					p.gain_resource(float(sp.get("value", 8.0)))
 
 
 func _on_interrupt(_src: Node, _tgt: Node) -> void:
 	if GameState.set_bonuses.has("ampulheta_quebrada"):
-		for p in get_tree().get_nodes_in_group(&"player"):
+		for p in _recipients():
 			var cds: Dictionary = p.skill_exec.cooldowns
 			var longest := ""
 			for k in cds:
@@ -175,7 +192,7 @@ func _on_interrupt(_src: Node, _tgt: Node) -> void:
 				cds[longest] = maxf(0.0, float(cds[longest]) - 2.0)
 	for sp in GameState.active_special_affixes:
 		if str(sp.get("trigger", "")) == "on_interrupt" and str(sp.get("action", "")) == "reduce_all_cd_sec":
-			for p in get_tree().get_nodes_in_group(&"player"):
+			for p in _recipients():
 				if p.has_node("SkillExecutor"):
 					var exec: SkillExecutor = p.get_node("SkillExecutor")
 					for k in exec.cooldowns.keys():
@@ -186,7 +203,7 @@ func _on_entity_died(entity: Node, _killer: Node) -> void:
 	if not entity.is_in_group(&"enemies"):
 		return
 	if GameState.set_bonuses.has("vigia_da_floresta"):
-		for p in get_tree().get_nodes_in_group(&"player"):
+		for p in _recipients():
 			if p.has_method("heal"):
 				var max_hp := float(GameState.get_computed_player_stats().get("vida_max", 180.0))
 				p.heal(max_hp * 0.06)

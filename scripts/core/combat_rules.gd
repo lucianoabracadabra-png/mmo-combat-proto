@@ -68,10 +68,12 @@ static func downed_survival_seconds(vit: float) -> float:
 
 
 ## [PROVISORIO] Velocidade de ataque por arma em golpes/segundo (limite absoluto 2.0/s por arma).
-## AGI (0.0052) possui ~3.7x mais peso que DEX (0.0014).
-## Ex.: Adaga 1.10 -> AGI 5/DEX 5 = 1.14/s | AGI 99/DEX 99 sem gear = 1.82/s | AGI 99/DEX 99 + 18% ASPD = 2.00/s.
+## Peso AGI:DEX de 26:7. Calibracao para adaga 1.10 com bonus de 18%.
+## Ex.: Adaga 1.10 -> AGI 5/DEX 5 = 1.14/s | AGI 99/DEX 99 sem gear = 1.80/s | AGI 99/DEX 99 + 18% ASPD = 2.00/s.
 static func weapon_attacks_per_sec(base_aps: float, agi: float, dex: float, bonus_aspd_pct: float = 0.0, has_offhand_penalty: bool = false) -> float:
-	var raw := base_aps * (1.0 + maxf(0.0, agi) * 0.0052 + maxf(0.0, dex) * 0.0014 + bonus_aspd_pct / 100.0)
+	var rating := (maxf(0.0, agi) * 26.0 + maxf(0.0, dex) * 7.0) / (99.0 * 33.0)
+	var growth := MAX_ASPD_PER_WEAPON / 1.10 - 1.18
+	var raw := base_aps * (1.0 + rating * growth + bonus_aspd_pct / 100.0)
 	if has_offhand_penalty:
 		raw *= 0.70
 	return clampf(raw, 0.2, MAX_ASPD_PER_WEAPON)

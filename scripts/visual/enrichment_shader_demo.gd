@@ -18,6 +18,20 @@ var _swords: Array[Node3D] = []
 
 func _ready() -> void:
 	_build_showcase()
+	set_cosmetic_quality(cosmetic_quality)
+	get_viewport().size_changed.connect(_frame_swords)
+	_frame_swords()
+
+
+func _frame_swords() -> void:
+	var camera := get_node_or_null("Camera3D") as Camera3D
+	if not is_inside_tree() or camera == null or get_viewport() == null:
+		return
+	var size := get_viewport().get_visible_rect().size
+	var aspect := size.x / maxf(1.0, size.y)
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.size = maxf(4.6, 18.8 / maxf(0.1, aspect))
+	camera.look_at(Vector3(0, 1.45, 0))
 
 
 func _build_showcase() -> void:
@@ -33,8 +47,10 @@ func _build_showcase() -> void:
 
 		var lbl := Label3D.new()
 		lbl.text = "Elétrica +9" if is_electric_demo else ("+%d" % lvl)
-		lbl.position = Vector3(start_x + i * spacing, -0.7, 0.0)
-		lbl.pixel_size = 0.012
+		lbl.position = Vector3(start_x + i * spacing, 0.16, 0.0)
+		lbl.pixel_size = 0.009
+		lbl.outline_size = 8
+		lbl.no_depth_test = true
 		lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		add_child(lbl)
 

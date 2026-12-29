@@ -25,6 +25,7 @@ func _check(id: String, label: String, cond: bool, detail: String = "") -> void:
 
 
 func _run_integration() -> void:
+	seed(42123)
 	GameState.reset_run()
 	GameState.difficulty = DifficultyConfig.Mode.NORMAL
 	CombatLog.clear()
@@ -62,10 +63,10 @@ func _run_integration() -> void:
 	_check("I02", "Alteracao de STR modifica dano efetivo real", float(res_hi["final_damage"]) > float(res_lo["final_damage"]), "lo=%.1f hi=%.1f" % [res_lo["final_damage"], res_hi["final_damage"]])
 
 	# I03. Alteracao de VIT modifica resistencia efetiva (SoftDEF) real
-	var vit_lo := player.entity_state.get_stats()["soft_def"]
+	var vit_lo: float = player.entity_state.get_stats()["soft_def"]
 	player.entity_state.attributes.set_natural("VIT", 90)
 	player.entity_state.recompute_derived_stats(false)
-	var vit_hi := player.entity_state.get_stats()["soft_def"]
+	var vit_hi: float = player.entity_state.get_stats()["soft_def"]
 	_check("I03", "Alteracao de VIT modifica resistencia efetiva (SoftDEF)", float(vit_hi) > float(vit_lo), "lo=%.1f hi=%.1f" % [vit_lo, vit_hi])
 
 	# I04. Equipamento modifica estatisticas reais do jogador via InventorySys
@@ -102,6 +103,7 @@ func _run_integration() -> void:
 	var gold_before := GameState.gold
 	enemy._die(player)
 	enemy._die(player)
+	_check("I21", "Morte direta remove o inimigo", enemy.is_queued_for_deletion())
 	_check("I09", "Morte real concede abate e ouro apenas uma vez", GameState.total_kills == kills_before + 1 and GameState.gold == gold_before + enemy.gold_reward)
 
 	# I10. Estado caido e recuperacao na cena jogavel
@@ -109,6 +111,7 @@ func _run_integration() -> void:
 	player.entity_state.hp = 1.0
 	player._lose_hp(50.0)
 	var was_downed := player.entity_state.is_downed()
+	_check("I22", "Resgate exige inicio autorizado", not player.entity_state.complete_rescue())
 	var res_ok := player.entity_state.begin_rescue(ally_es, true, true) and player.entity_state.complete_rescue(0.5)
 	_check("I10", "Estado caido e recuperacao na cena jogavel", was_downed and res_ok and player.entity_state.is_alive())
 
@@ -134,7 +137,7 @@ func _run_integration() -> void:
 
 	# I13 & I14. Duas armas com intervalos independentes e efeito local exclusivo
 	var dummy2: EnemyCtrl = ENEMY_SCENE.instantiate()
-	dummy2.configure({"id": "dw_t", "name": "Dummy DW", "hp": 1000, "defesa": 0}, 1)
+	dummy2.configure({"id": "dw_t", "name": "Dummy DW", "hp": 10000, "defesa": 0}, 1)
 	entities.add_child(dummy2)
 	await get_tree().physics_frame
 	player.entity_state.dual_wield_mastery = true
@@ -172,9 +175,12 @@ func _run_integration() -> void:
 	var sw0 := EquipmentInstance.create("sw0", {"slot": "arma", "rank": 6, "refinement": 0, "base_value": 40.0})
 	var sw7 := EquipmentInstance.create("sw7", {"slot": "arma", "rank": 6, "refinement": 7, "base_value": 40.0})
 	player.entity_state.equipment["main_hand"] = sw0
-	var dmg0 := float(ActionSystem.resolve_entity_hit(player.entity_state, dummy2.entity_state, {}, "main_hand", null, {"can_dodge": false, "can_crit": false})["final_damage"])
+	var paired := RandomNumberGenerator.new()
+	paired.seed = 4711
+	var dmg0 := float(ActionSystem.resolve_entity_hit(player.entity_state, dummy2.entity_state, {}, "main_hand", paired, {"can_dodge": false, "can_crit": false})["final_damage"])
 	player.entity_state.equipment["main_hand"] = sw7
-	var dmg7 := float(ActionSystem.resolve_entity_hit(player.entity_state, dummy2.entity_state, {}, "main_hand", null, {"can_dodge": false, "can_crit": false})["final_damage"])
+	paired.seed = 4711
+	var dmg7 := float(ActionSystem.resolve_entity_hit(player.entity_state, dummy2.entity_state, {}, "main_hand", paired, {"can_dodge": false, "can_crit": false})["final_damage"])
 	_check("I17", "Enriquecimento R6 +7 aumenta dano real vs R6 +0", dmg7 > dmg0, "+0=%.1f +7=%.1f" % [dmg0, dmg7])
 
 	# I18. Configuracao de dificuldade altera HP/recompensa do inimigo real
@@ -187,6 +193,7 @@ func _run_integration() -> void:
 	_check("I18", "Dificuldade Mitica altera HP real do inimigo (2.0x)", is_equal_approx(e_myth._cfg_max_hp, e_norm._cfg_max_hp * 2.0), "N=%.0f M=%.0f" % [e_norm._cfg_max_hp, e_myth._cfg_max_hp])
 	e_norm.free()
 	e_myth.free()
+	GameState.difficulty = DifficultyConfig.Mode.NORMAL
 
 	# I19. Mudanca de alvo durante conjuracao enfileirada preserva alvo original
 	var e_a: EnemyCtrl = ENEMY_SCENE.instantiate()
@@ -198,13 +205,49 @@ func _run_integration() -> void:
 	await get_tree().physics_frame
 	player.entity_state.resource = 100.0
 	player.entity_state.gcd_left = 0.2
+	var before_a := e_a.hp
+	var before_b := e_b.hp
 	player.targeting.set_target(e_a)
 	player.action_sys.request_action({"id": "q_bolt", "targeting": "unit_enemy", "base_damage": 35.0, "cost_resource": 10.0, "gcd": true}, e_a.entity_state)
 	player.targeting.set_target(e_b) # Troca alvo enquanto enfileirado!
 	player.entity_state.gcd_left = 0.0
-	player.action_sys.tick(0.05)
-	_check("I19", "Alteracao de alvo durante fila preserva alvo original (AlvoA)", e_a.entity_state.hp < 200.0 and e_b.entity_state.hp == 200.0)
+	paired.seed = 777
+	player.action_sys.tick(0.05, paired)
+	_check("I19", "Alteracao de alvo durante fila preserva alvo original (AlvoA)", e_a.hp < before_a and e_b.hp == before_b)
 
+	var fixed := {"weapon_min": 30.0, "weapon_max": 30.0}
+	var opts := {"attacker_power": 0.0, "target_hard_def": 0.0, "target_soft_def": 0.0, "can_crit": false, "can_dodge": false, "block_chance": 0.0}
+	var before_shield := e_b.hp
+	e_b.entity_state.shield = 40.0
+	ActionSystem.resolve_entity_hit(player.entity_state, e_b.entity_state, fixed, "main_hand", paired, opts)
+	_check("I23", "Absorcao total gasta escudo", e_b.hp == before_shield and is_equal_approx(e_b.entity_state.shield, 10.0))
+	ActionSystem.resolve_entity_hit(player.entity_state, e_b.entity_state, fixed, "main_hand", paired, opts)
+	_check("I24", "Absorcao parcial so uma vez", is_equal_approx(before_shield - e_b.hp, 20.0) and e_b.entity_state.shield == 0.0)
+	var kills := GameState.total_kills
+	e_b.entity_state.apply_damage(10000, player.entity_state)
+	e_b._die(player)
+	_check("I25", "Morte por sinal limpa e paga uma vez", e_b.is_queued_for_deletion() and GameState.total_kills == kills + 1)
+	var other_weapon: EquipmentInstance = player2.entity_state.equipment["main_hand"]
+	inv_sys.backpack.clear()
+	inv_sys.add_item({"slot":"offhand", "id":"test_blade", "category":"adaga", "is_weapon":true, "local_procs":[{"id":"bleed"}]})
+	inv_sys.equip_from_backpack(0)
+	var equipped_off: EquipmentInstance = player.entity_state.equipment["off_hand"]
+	var equip_id := equipped_off.instance_id
+	inv_sys._recalculate_bonuses()
+	_check("I26", "Arma secundaria preserva identidade e efeitos", equipped_off.slot == "arma" and equipped_off.local_procs.size() == 1 and player.entity_state.equipment["off_hand"].instance_id == equip_id)
+	_check("I27", "Inventario nao equipa outros jogadores", player2.entity_state.equipment["main_hand"] == other_weapon and player2.entity_state.equipment.get("off_hand") == null)
+	_check("I28", "Adaga 18% exige ambos os atributos na referencia natural", CombatRules.weapon_attacks_per_sec(1.1, 99, 98, 18) < 2.0 and CombatRules.weapon_attacks_per_sec(1.1, 98, 99, 18) < 2.0 and is_equal_approx(CombatRules.weapon_attacks_per_sec(1.1, 99, 99, 18), 2.0))
+	var panel := arena.get_node("HUD/DevToolsPanel")
+	var button: Button = panel.find_child("ShowcaseButton", true, false)
+	button.pressed.emit()
+	var window: Window = panel.get("_preview")
+	_check("I29", "Vitrine isolada preserva arena", window != null and window.own_world_3d and window.get_child_count() == 1 and arena.is_inside_tree())
+	window.close_requested.emit()
+	var difficulty_btn: Button = panel.find_child("DifficultyButton", true, false)
+	difficulty_btn.pressed.emit()
+	_check("I30", "Painel altera dificuldade dos proximos inimigos", GameState.difficulty == DifficultyConfig.Mode.HEROIC)
+	GameState.difficulty = DifficultyConfig.Mode.NORMAL
+	ally_es.free()
 	print("=== TESTES DE INTEGRACAO REAL (%d PASS / %d FAIL) ===" % [passed, failed])
 	for line in results:
 		print(line)

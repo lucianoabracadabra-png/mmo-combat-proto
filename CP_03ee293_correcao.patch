@@ -1,0 +1,661 @@
+diff --git a/scripts/combat/action_system.gd b/scripts/combat/action_system.gd
+index f955df1567f007cad0347117cffda52d63024e5f..9b93998dffe0a70fd3e5a9479aa497bd6d264cee 100644
+--- a/scripts/combat/action_system.gd
++++ b/scripts/combat/action_system.gd
+@@ -124,8 +124,7 @@ func tick(delta: float, rng: RandomNumberGenerator = null) -> void:
+ 		hand_timers[hand] = maxf(0.0, float(hand_timers[hand]) - dt)
+ 
+ 	if not owner.is_alive():
+-		if not current_action.is_empty():
+-			on_owner_died()
++		on_owner_died()
+ 		return
+ 
+ 	if is_busy():
+@@ -257,7 +256,11 @@ static func resolve_entity_hit(
+ 	var procs_triggered: Array[String] = []
+ 
+ 	if str(res["outcome"]) in ["HIT", "CRIT", "BLOCKED", "ABSORBED"]:
+-		defender.apply_damage(float(res["final_damage"]), attacker, bool(extra_params.get("allow_downed", false)), causal_id)
++		# apply_damage consome o escudo. Reconstituir o valor anterior a absorcao.
++		var incoming := float(res["final_damage"]) + float(res["shield_absorbed"])
++		var before := defender.hp
++		defender.apply_damage(incoming, attacker, bool(extra_params.get("allow_downed", false)), causal_id)
++		res["final_damage"] = maxf(0.0, before - defender.hp)
+ 		# Procs LOCAIS pertencem exclusivamente a arma usada naquela mao!
+ 		var local_procs: Array = cfg.get("local_procs", [])
+ 		for pr in local_procs:
+diff --git a/scripts/core/combat_rules.gd b/scripts/core/combat_rules.gd
+index ee0745761bd8c4f20cb3af6e3bacdc9c4a119db4..bec12ce79734edae7ba7961fe4a254b56927e28a 100644
+--- a/scripts/core/combat_rules.gd
++++ b/scripts/core/combat_rules.gd
+@@ -68,10 +68,12 @@ static func downed_survival_seconds(vit: float) -> float:
+ 
+ 
+ ## [PROVISORIO] Velocidade de ataque por arma em golpes/segundo (limite absoluto 2.0/s por arma).
+-## AGI (0.0052) possui ~3.7x mais peso que DEX (0.0014).
+-## Ex.: Adaga 1.10 -> AGI 5/DEX 5 = 1.14/s | AGI 99/DEX 99 sem gear = 1.82/s | AGI 99/DEX 99 + 18% ASPD = 2.00/s.
++## Peso AGI:DEX de 26:7. Calibracao para adaga 1.10 com bonus de 18%.
++## Ex.: Adaga 1.10 -> AGI 5/DEX 5 = 1.14/s | AGI 99/DEX 99 sem gear = 1.80/s | AGI 99/DEX 99 + 18% ASPD = 2.00/s.
+ static func weapon_attacks_per_sec(base_aps: float, agi: float, dex: float, bonus_aspd_pct: float = 0.0, has_offhand_penalty: bool = false) -> float:
+-	var raw := base_aps * (1.0 + maxf(0.0, agi) * 0.0052 + maxf(0.0, dex) * 0.0014 + bonus_aspd_pct / 100.0)
++	var rating := (maxf(0.0, agi) * 26.0 + maxf(0.0, dex) * 7.0) / (99.0 * 33.0)
++	var growth := MAX_ASPD_PER_WEAPON / 1.10 - 1.18
++	var raw := base_aps * (1.0 + rating * growth + bonus_aspd_pct / 100.0)
+ 	if has_offhand_penalty:
+ 		raw *= 0.70
+ 	return clampf(raw, 0.2, MAX_ASPD_PER_WEAPON)
+diff --git a/scripts/entities/enemy_ctrl.gd b/scripts/entities/enemy_ctrl.gd
+index b08db05bb2b0defa92c691a324a1a9d69304a756..6332d6da1f48662aa172c1090749e83c9160a4c8 100644
+--- a/scripts/entities/enemy_ctrl.gd
++++ b/scripts/entities/enemy_ctrl.gd
+@@ -98,14 +98,6 @@ func configure(cfg: Dictionary, wave_num: int = 1) -> void:
+ 	posture = posture_max
+ 	gold_reward = int(round(float(gold_reward) * float(diff_cfg["reward_mult"])))
+ 	xp_reward = int(round(float(xp_reward) * float(diff_cfg["reward_mult"])))
+-	defesa = float(cfg.get("defesa", 10.0))
+-	base_speed = float(cfg.get("speed", 5.5))
+-	attack_range = float(cfg.get("attack_range", 2.5))
+-	attack_cooldown = float(cfg.get("attack_cooldown", 1.4))
+-	cast_time = float(cfg.get("cast_time", 0.0))
+-	telegraph_time = float(cfg.get("telegraph_time", 0.0))
+-	posture_max = float(cfg.get("posture_max", 0.0))
+-	posture = posture_max
+ 
+ 	var col_arr: Array = cfg.get("color", [0.9, 0.25, 0.25])
+ 	if col_arr.size() >= 3:
+@@ -120,7 +112,10 @@ func _ready() -> void:
+ 	entity_state.hp = _cfg_hp
+ 	entity_state.exp_reward = xp_reward
+ 	entity_state.equipment["armadura"] = EquipmentInstance.create("enemy_hide", {"slot": "armadura", "base_value": defesa, "rank": 1})
+-	entity_state.died_once.connect(func(_e: EntityState, _k: EntityState) -> void: _finalize_rewards_once())
++	entity_state.recompute_derived_stats(false)
++	entity_state.max_hp = _cfg_max_hp
++	entity_state.hp = _cfg_hp
++	entity_state.died_once.connect(_on_state_death)
+ 	add_child(entity_state)
+ 	var arch := AIController.Archetype.MELEE_FIGHTER
+ 	if _role in ["caster", "toxic"]:
+@@ -155,6 +150,9 @@ func _physics_process(delta: float) -> void:
+ 	if not is_alive():
+ 		return
+ 	var dt := minf(delta, 0.05)
++	entity_state.tick_effects(dt)
++	if not is_alive():
++		return
+ 
+ 	if _flash_timer > 0.0:
+ 		_flash_timer -= dt
+@@ -255,12 +253,17 @@ func _execute_attack(target: Node3D) -> void:
+ 		if dist <= attack_range + 1.2:
+ 			var t_es: EntityState = target.get("entity_state") if target.get("entity_state") is EntityState else null
+ 			if t_es != null and entity_state != null:
++				if not t_es.is_alive():
++					return
+ 				var res := ActionSystem.resolve_entity_hit(entity_state, t_es, {
+ 					"name": mob_name,
+ 					"is_magic": _role == "caster",
+ 					"weapon_min": damage * 0.85 * (1.0 - _weaken),
+ 					"weapon_max": damage * 1.15 * (1.0 - _weaken),
+ 					"skill_coef": 1.0
++				}, "main_hand", null, {
++					"allow_downed": target.get("allow_downed_state") == true,
++					"active_mitigation": float(target.get("active_mitigation")) if target is PlayerCtrl else 0.0
+ 				})
+ 				if target.has_method("_emit_vitals"):
+ 					target._emit_vitals()
+@@ -372,7 +375,7 @@ func _pick_threat_target() -> Node3D:
+ 			cands.append({"entity": p_es, "pos": (p as Node3D).global_position, "los": true, "is_casting": false})
+ 		var dec := ai_ctrl.evaluate(global_position, cands)
+ 		var tgt_es: EntityState = dec.get("target", null)
+-		if tgt_es != null and node_map.has(tgt_es.entity_id):
++		if is_instance_valid(tgt_es) and entity_state.is_hostile_to(tgt_es) and tgt_es.is_alive() and node_map.has(tgt_es.entity_id):
+ 			return node_map[tgt_es.entity_id] as Node3D
+ 	var best: Node3D = null
+ 	var best_threat := -1.0
+@@ -492,22 +495,16 @@ func sync_from_entity_state(res: Dictionary, source: Node) -> void:
+ 		_die(source)
+ 
+ 
+-func _finalize_rewards_once() -> void:
+-	if _dead:
+-		return
+-	_dead = true
+-	GameState.total_kills += 1
+-	GameState.add_gold(gold_reward)
+-	GameState.add_exp(xp_reward)
+-	EventBus.entity_died.emit(self, null)
++func _on_state_death(_victim: EntityState, killer: EntityState) -> void:
++	_die(killer.get_parent() if is_instance_valid(killer) else null)
+ 
+ 
+ func _die(killer: Node) -> void:
+ 	if _dead:
+-		return # P0 FIX: garante morte, XP e loot exatamente uma vez!
+-	_finalize_rewards_once()
++		return
++	_dead = true # Marcar antes do sinal sincrono de finalize_death.
+ 	if entity_state != null:
+-		entity_state.finalize_death(killer.get("entity_state") if (killer != null and killer.get("entity_state") is EntityState) else null)
++		entity_state.finalize_death(killer.get("entity_state") as EntityState if is_instance_valid(killer) else null)
+ 	_end_windup()
+ 	if drops_poison_on_death:
+ 		var surf := Area3D.new()
+diff --git a/scripts/entities/entity_state.gd b/scripts/entities/entity_state.gd
+index f494db5ec74dbf2f5fb96c5d541edc621e40a03c..330d29a92fca108b488904189f8e08ecf5967473 100644
+--- a/scripts/entities/entity_state.gd
++++ b/scripts/entities/entity_state.gd
+@@ -256,7 +256,7 @@ func begin_rescue(rescuer: EntityState, in_safe_zone: bool, has_support_skill: b
+ 
+ 
+ func complete_rescue(hp_pct: float = 0.35) -> bool:
+-	if life_state != LifeState.BEING_RESCUED and life_state != LifeState.DOWNED:
++	if life_state != LifeState.BEING_RESCUED:
+ 		return false
+ 	life_state = LifeState.ALIVE
+ 	hp = maxf(1.0, max_hp * clampf(hp_pct, 0.05, 1.0))
+diff --git a/scripts/entities/player_ctrl.gd b/scripts/entities/player_ctrl.gd
+index ee14059982cadbadc0eb34ed9160f780ead10999..ee51fc4638895a503bd11c96ebbcfcf372d7e73d 100644
+--- a/scripts/entities/player_ctrl.gd
++++ b/scripts/entities/player_ctrl.gd
+@@ -82,6 +82,9 @@ func _ready() -> void:
+ 	_spawn_pet_if_needed()
+ 
+ 
++var starter_weapon: EquipmentInstance
++
++
+ func _init_entity_state() -> void:
+ 	if entity_state != null:
+ 		return
+@@ -104,9 +107,22 @@ func _init_entity_state() -> void:
+ 		"base_damage_min": 12.0,
+ 		"base_damage_max": 22.0
+ 	})
++	starter_weapon = starter
+ 	entity_state.equipment["main_hand"] = starter
+ 	entity_state.recompute_derived_stats(true)
+ 	entity_state.died_once.connect(_on_entity_died_once)
++	entity_state.life_state_changed.connect(func(es: EntityState, _state: int) -> void:
++		if es.is_alive():
++			return
++		velocity = Vector3.ZERO
++		_orbiting = false
++		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
++		action_sys.on_owner_died()
++		skill_exec.has_queued = false
++		skill_exec.cancel_cast()
++		if targeting.ground_reticle_active:
++			targeting.cancel_ground_reticle()
++	)
+ 	add_child(entity_state)
+ 	action_sys = ActionSystem.new(entity_state)
+ 
+@@ -179,6 +195,8 @@ func _spawn_pet_if_needed() -> void:
+ 
+ 
+ func _unhandled_input(event: InputEvent) -> void:
++	if entity_state == null or not entity_state.is_alive():
++		return
+ 	if event.is_action_pressed("camera_orbit"):
+ 		if targeting.ground_reticle_active:
+ 			targeting.cancel_ground_reticle()
+@@ -249,6 +267,8 @@ func _unhandled_input(event: InputEvent) -> void:
+ 
+ 
+ func _trigger_skill(skill_id: String) -> void:
++	if entity_state == null or not entity_state.is_alive():
++		return
+ 	var skill := DataDB.get_skill(skill_id)
+ 	if skill.is_empty():
+ 		return
+@@ -264,6 +284,8 @@ func _physics_process(delta: float) -> void:
+ 
+ 	if entity_state != null:
+ 		entity_state.tick_effects(dt)
++		if not entity_state.is_alive():
++			return
+ 	if action_sys != null:
+ 		action_sys.tick(dt)
+ 
+@@ -318,6 +340,8 @@ func _physics_process(delta: float) -> void:
+ 
+ ## Ataques basicos usam ActionSystem.try_weapon_attack (cadencia real por mao <= 2.0/s!).
+ func _try_basic_attack() -> void:
++	if entity_state == null or not entity_state.is_alive():
++		return
+ 	var target := targeting.current_target
+ 	if target == null or not is_instance_valid(target) or (target.has_method("is_alive") and not target.is_alive()):
+ 		return
+@@ -345,6 +369,8 @@ func _try_basic_attack() -> void:
+ 
+ 
+ func use_slot(index: int) -> void:
++	if entity_state == null or not entity_state.is_alive():
++		return
+ 	if index < skill_ids.size():
+ 		_trigger_skill(skill_ids[index])
+ 	elif index == 4 and not signature_skill_id.is_empty():
+@@ -483,12 +509,14 @@ func heal(amount: float) -> void:
+ 	var scaled := amount * (1.0 + float(GameState.get_computed_player_stats().get("sustento_cura_pct", 0.0)) / 100.0)
+ 	var gained := entity_state.apply_heal(scaled)
+ 	GameState.total_healing_done += gained
++	if gained > 0.0:
++		EventBus.heal_applied.emit(self, self, gained)
+ 	EventBus.show_floating_text.emit(global_position + Vector3(0, 1.8, 0), "+%d" % int(round(gained)), Color(0.3, 1.0, 0.45))
+ 	_emit_vitals()
+ 
+ 
+ func take_damage(amount: float, source: Node = null, element: String = "FISICO", _is_crit: bool = false) -> void:
+-	if _dead or entity_state == null:
++	if _dead or entity_state == null or not entity_state.is_alive():
+ 		return
+ 	var d_st := entity_state.get_stats()
+ 	var res := CombatRules.resolve_attack({
+@@ -515,6 +543,7 @@ func take_damage(amount: float, source: Node = null, element: String = "FISICO",
+ 		EventBus.show_floating_text.emit(global_position + Vector3(0, 1.8, 0), "ESQUIVA", Color(0.8, 0.9, 1.0))
+ 		return
+ 	var final_dmg := float(res["final_damage"])
++	var absorbed := float(res["shield_absorbed"])
+ 	if buff_value("stagger") > 0.0:
+ 		var delayed := final_dmg * minf(buff_value("stagger"), 0.8)
+ 		_stagger_pool += delayed
+@@ -524,9 +553,11 @@ func take_damage(amount: float, source: Node = null, element: String = "FISICO",
+ 		source.take_damage(amount * buff_value("thorns"), self, "FISICO", false)
+ 		_in_thorns = false
+ 	if final_dmg <= 0.0:
++		if absorbed > 0.0:
++			_lose_hp(absorbed)
+ 		return
+ 	EventBus.show_floating_text.emit(global_position + Vector3(0, 1.8, 0), "-%d" % int(round(final_dmg)), Color(1.0, 0.3, 0.3))
+-	_lose_hp(final_dmg)
++	_lose_hp(final_dmg + absorbed)
+ 
+ 
+ func trigger_rewind() -> void:
+diff --git a/scripts/systems/inventory_sys.gd b/scripts/systems/inventory_sys.gd
+index d39dbe5ad7fb10cbbce6b5c78c24f4bdde9378c1..cdc6ce7340039cf6b63b8fc785864171bae3c17a 100644
+--- a/scripts/systems/inventory_sys.gd
++++ b/scripts/systems/inventory_sys.gd
+@@ -11,6 +11,15 @@ var backpack: Array[Dictionary] = []
+ var wave_bonuses: Dictionary = {} # consumíveis que duram uma onda
+ 
+ 
++# O inventario da arena pertence ao personagem local, nunca a todo o grupo.
++@export var actor_path: NodePath = ^"../../Entities/Player"
++
++
++func _recipients() -> Array:
++	var actor := get_node_or_null(actor_path)
++	return [actor] if actor != null else []
++
++
+ func _ready() -> void:
+ 	add_to_group(&"inventory_sys")
+ 	EventBus.on_element_reaction.connect(_on_element_reaction)
+@@ -41,7 +50,7 @@ func add_item(item_data: Dictionary) -> bool:
+ 				wave_bonuses[key] = float(wave_bonuses.get(key, 0.0)) + float(item_data["stats"][key])
+ 			_recalculate_bonuses()
+ 		if item_data.has("heal_pct"):
+-			for p in get_tree().get_nodes_in_group(&"player"):
++			for p in _recipients():
+ 				if p.has_method("heal"):
+ 					var max_hp := float(GameState.get_computed_player_stats().get("vida_max", 180.0))
+ 					p.heal(max_hp * float(item_data["heal_pct"]))
+@@ -120,7 +129,7 @@ func _recalculate_bonuses() -> void:
+ 	GameState.equipment_bonuses = totals
+ 	GameState.set_bonuses = active_4pc
+ 	GameState.active_special_affixes = specials
+-	for p in get_tree().get_nodes_in_group(&"player"):
++	for p in _recipients():
+ 		var p_es: EntityState = p.get("entity_state") if p.get("entity_state") is EntityState else null
+ 		if p_es != null:
+ 			# Sincroniza instancias reais EquipmentInstance na EntityState do jogador!
+@@ -131,41 +140,49 @@ func _recalculate_bonuses() -> void:
+ 				if not it_d.is_empty():
+ 					var opts: Array[Dictionary] = []
+ 					var st_d: Dictionary = it_d.get("stats", {})
++					var as_weapon: bool = s_key == "arma" or (s_key == "offhand" and bool(it_d.get("is_weapon", false)))
+ 					for k in st_d.keys():
++						if k == "defesa" and not as_weapon and s_key in ["offhand", "elmo", "armadura"] and not it_d.has("base_value"):
++							continue
+ 						opts.append({"stat": str(k), "value": float(st_d[k]), "eligible_for_excellence": true})
+-					var eq_inst := EquipmentInstance.create(str(it_d.get("base_id", it_d.get("id", s_key))), {
+-						"name": str(it_d.get("name", s_key)),
+-						"slot": "arma" if s_key == "arma" else s_key,
+-						"rank": maxi(1, int(it_d.get("rarity_rank", 1))),
+-						"refinement": int(it_d.get("refinement", 0)),
+-						"base_value": float(st_d.get("poder", st_d.get("defesa", 12.0))),
+-						"native_options": opts
+-					})
++					var cfg := it_d.duplicate(true)
++					cfg["slot"] = "arma" if as_weapon else s_key
++					cfg["rank"] = int(it_d.get("rarity_rank", it_d.get("rank", 1)))
++					cfg["base_value"] = float(it_d.get("base_value", st_d.get("poder" if as_weapon else "defesa", 12.0 if as_weapon else 0.0)))
++					cfg["native_options"] = it_d.get("native_options", opts)
++					var eq_inst := EquipmentInstance.create(str(it_d.get("base_id", it_d.get("id", s_key))), cfg)
++					if not str(it_d.get("instance_id", "")).is_empty():
++						eq_inst.instance_id = str(it_d["instance_id"])
++					else:
++						it_d["instance_id"] = eq_inst.instance_id
+ 					p_es.equipment[dest_slot] = eq_inst
+-				elif s_key != "arma":
++				elif s_key == "arma" and p is PlayerCtrl:
++					p_es.equipment[dest_slot] = p.starter_weapon
++				else:
+ 					p_es.equipment[dest_slot] = null
+ 		if p.has_method("recalculate_vitals"):
+ 			p.recalculate_vitals(false)
+ 
+ 
+ func _on_mitigation_end(entity: Node) -> void:
+-	if GameState.set_bonuses.has("forja_de_ferro"):
++	if entity in _recipients() and GameState.set_bonuses.has("forja_de_ferro"):
+ 		entity.heal(entity.max_hp * 0.08)
+ 
+ 
+ func _on_element_reaction(_reaction_id: String, _pos: Vector3) -> void:
+ 	if GameState.set_bonuses.has("eco_elemental"):
+-		get_tree().call_group(&"player", &"set_next_skill_bonus", 0.2, 5.0)
++		for p in _recipients():
++			p.set_next_skill_bonus(0.2, 5.0)
+ 	for sp in GameState.active_special_affixes:
+ 		if str(sp.get("trigger", "")) == "on_element_reaction" and str(sp.get("action", "")) == "restore_resource":
+-			for p in get_tree().get_nodes_in_group(&"player"):
++			for p in _recipients():
+ 				if p.has_method("gain_resource"):
+ 					p.gain_resource(float(sp.get("value", 8.0)))
+ 
+ 
+ func _on_interrupt(_src: Node, _tgt: Node) -> void:
+ 	if GameState.set_bonuses.has("ampulheta_quebrada"):
+-		for p in get_tree().get_nodes_in_group(&"player"):
++		for p in _recipients():
+ 			var cds: Dictionary = p.skill_exec.cooldowns
+ 			var longest := ""
+ 			for k in cds:
+@@ -175,7 +192,7 @@ func _on_interrupt(_src: Node, _tgt: Node) -> void:
+ 				cds[longest] = maxf(0.0, float(cds[longest]) - 2.0)
+ 	for sp in GameState.active_special_affixes:
+ 		if str(sp.get("trigger", "")) == "on_interrupt" and str(sp.get("action", "")) == "reduce_all_cd_sec":
+-			for p in get_tree().get_nodes_in_group(&"player"):
++			for p in _recipients():
+ 				if p.has_node("SkillExecutor"):
+ 					var exec: SkillExecutor = p.get_node("SkillExecutor")
+ 					for k in exec.cooldowns.keys():
+@@ -186,7 +203,7 @@ func _on_entity_died(entity: Node, _killer: Node) -> void:
+ 	if not entity.is_in_group(&"enemies"):
+ 		return
+ 	if GameState.set_bonuses.has("vigia_da_floresta"):
+-		for p in get_tree().get_nodes_in_group(&"player"):
++		for p in _recipients():
+ 			if p.has_method("heal"):
+ 				var max_hp := float(GameState.get_computed_player_stats().get("vida_max", 180.0))
+ 				p.heal(max_hp * 0.06)
+diff --git a/scripts/ui/dev_tools_panel.gd b/scripts/ui/dev_tools_panel.gd
+index 56d61563dd221147a90c0fd172d06addd9e8b231..04afc1502c13e18a29ba74781f58ae08d119fc05 100644
+--- a/scripts/ui/dev_tools_panel.gd
++++ b/scripts/ui/dev_tools_panel.gd
+@@ -6,7 +6,7 @@ var _info_label: Label = null
+ var _log_label: Label = null
+ var _rank_val: int = 6
+ var _ref_val: int = 7
+-var _difficulty: DifficultyConfig.Mode = DifficultyConfig.Mode.NORMAL
++var _preview: Window
+ 
+ 
+ func _ready() -> void:
+@@ -27,10 +27,11 @@ func _build_ui() -> void:
+ 	scroll.add_child(vbox)
+ 
+ 	var title := Label.new()
++	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+ 	title.text = "DEV TOOLS [F1] — Cidades Perdidas (Separado da progressão)"
+ 	vbox.add_child(title)
+ 
+-	var row1 := HBoxContainer.new()
++	var row1 := HFlowContainer.new()
+ 	var btn_ref := Button.new()
+ 	btn_ref.text = "Simular R%d +%d" % [_rank_val, _ref_val]
+ 	btn_ref.pressed.connect(func() -> void:
+@@ -48,19 +49,31 @@ func _build_ui() -> void:
+ 	row1.add_child(btn_cycle_ref)
+ 
+ 	var btn_diff := Button.new()
+-	btn_diff.text = "Dif: NORMAL"
++	btn_diff.name = "DifficultyButton"
++	btn_diff.text = "Próximos inimigos: " + str(DifficultyConfig.get_config(GameState.difficulty)["name"])
+ 	btn_diff.pressed.connect(func() -> void:
+-		_difficulty = ((_difficulty + 1) % 3) as DifficultyConfig.Mode
+-		btn_diff.text = "Dif: %s" % str(DifficultyConfig.get_config(_difficulty)["name"]).to_upper()
++		GameState.difficulty = ((GameState.difficulty + 1) % 3) as DifficultyConfig.Mode
++		btn_diff.text = "Próximos inimigos: " + str(DifficultyConfig.get_config(GameState.difficulty)["name"])
+ 	)
+ 	row1.add_child(btn_diff)
+ 	vbox.add_child(row1)
+ 
+-	var row2 := HBoxContainer.new()
++	var row2 := HFlowContainer.new()
+ 	var btn_showcase := Button.new()
++	btn_showcase.name = "ShowcaseButton"
+ 	btn_showcase.text = "Abrir Vitrine +0..+10"
+ 	btn_showcase.pressed.connect(func() -> void:
+-		get_tree().change_scene_to_file("res://scenes/dev/enrichment_showcase.tscn")
++		if is_instance_valid(_preview):
++			_preview.grab_focus()
++			return
++		_preview = Window.new()
++		_preview.title = "Enriquecimento · A arena continua ativa"
++		_preview.own_world_3d = true
++		_preview.size = Vector2i(960, 540)
++		_preview.close_requested.connect(_preview.queue_free)
++		add_child(_preview)
++		_preview.add_child(preload("res://scenes/dev/enrichment_showcase.tscn").instantiate())
++		_preview.popup_centered()
+ 	)
+ 	row2.add_child(btn_showcase)
+ 
+@@ -83,7 +96,8 @@ func _build_ui() -> void:
+ 	vbox.add_child(_info_label)
+ 
+ 	var log_title := Label.new()
+-	log_title.text = "=== Combat Log Detalhado ==="
++	log_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
++	title.text = "=== Combat Log Detalhado ==="
+ 	vbox.add_child(log_title)
+ 
+ 	_log_label = Label.new()
+diff --git a/scripts/ui/hud_main.gd b/scripts/ui/hud_main.gd
+index 1198413125ee90d092dc701a5e6157c9b1e6e9b0..464f5d80e7baee425b955e4cad7f840c0513d042 100644
+--- a/scripts/ui/hud_main.gd
++++ b/scripts/ui/hud_main.gd
+@@ -45,6 +45,10 @@ func _ready() -> void:
+ 	EventBus.player_vitals_changed.connect(_on_vitals_changed)
+ 	EventBus.target_changed.connect(_on_target_changed)
+ 	EventBus.damage_dealt.connect(_on_damage_dealt)
++	EventBus.heal_applied.connect(func(_source: Node, target: Node, _amount: float) -> void:
++		if target == _current_target:
++			_update_target_label()
++	)
+ 	EventBus.cast_bar_updated.connect(_on_cast_bar_updated)
+ 	EventBus.skill_cooldowns_updated.connect(_on_cooldowns_updated)
+ 	EventBus.gold_changed.connect(func(g: int) -> void: gold_label.text = "Ouro: %d" % g)
+@@ -146,11 +150,11 @@ func _on_cooldowns_updated(cds: Dictionary, gcd_left: float, _gcd_total: float)
+ 		var cd := float(cds.get(sid, 0.0))
+ 		var label := "[%d] %s" % [i + 1, str(sk.get("name", sid))]
+ 		if cd > 0.0:
+-			label += " (%.1fs)" % cd
++			label = "%.1fs  %s" % [cd, label]
+ 		elif gcd_left > 0.0 and bool(sk.get("gcd", true)):
+-			label += " (GCD)"
++			label = "GCD  " + label
+ 		_skill_buttons[i].text = label
+-		_skill_buttons[i].tooltip_text = str(sk.get("description", ""))
++		_skill_buttons[i].tooltip_text = "%s\n%s" % [sk.get("name", sid), sk.get("description", "")]
+ 
+ 
+ func _format_item_tooltip(item: Dictionary) -> String:
+diff --git a/scripts/visual/enrichment_shader_demo.gd b/scripts/visual/enrichment_shader_demo.gd
+index 90ca82faa0bc858e59524688f51c89baed8b3537..98edaa43dc838016285407a5589bca00bb7f7aa2 100644
+--- a/scripts/visual/enrichment_shader_demo.gd
++++ b/scripts/visual/enrichment_shader_demo.gd
+@@ -18,6 +18,20 @@ var _swords: Array[Node3D] = []
+ 
+ func _ready() -> void:
+ 	_build_showcase()
++	set_cosmetic_quality(cosmetic_quality)
++	get_viewport().size_changed.connect(_frame_swords)
++	_frame_swords()
++
++
++func _frame_swords() -> void:
++	var camera := get_node_or_null("Camera3D") as Camera3D
++	if not is_inside_tree() or camera == null or get_viewport() == null:
++		return
++	var size := get_viewport().get_visible_rect().size
++	var aspect := size.x / maxf(1.0, size.y)
++	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
++	camera.size = maxf(4.6, 18.8 / maxf(0.1, aspect))
++	camera.look_at(Vector3(0, 1.45, 0))
+ 
+ 
+ func _build_showcase() -> void:
+@@ -33,8 +47,10 @@ func _build_showcase() -> void:
+ 
+ 		var lbl := Label3D.new()
+ 		lbl.text = "Elétrica +9" if is_electric_demo else ("+%d" % lvl)
+-		lbl.position = Vector3(start_x + i * spacing, -0.7, 0.0)
+-		lbl.pixel_size = 0.012
++		lbl.position = Vector3(start_x + i * spacing, 0.16, 0.0)
++		lbl.pixel_size = 0.009
++		lbl.outline_size = 8
++		lbl.no_depth_test = true
+ 		lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+ 		add_child(lbl)
+ 
+diff --git a/tests/integration_tests.gd b/tests/integration_tests.gd
+index 3cdc3ea011294ced73867ba37308a7760edf2033..37b055f9d846ce71cca793b6bdd6dd54be28fe9a 100644
+--- a/tests/integration_tests.gd
++++ b/tests/integration_tests.gd
+@@ -25,6 +25,7 @@ func _check(id: String, label: String, cond: bool, detail: String = "") -> void:
+ 
+ 
+ func _run_integration() -> void:
++	seed(42123)
+ 	GameState.reset_run()
+ 	GameState.difficulty = DifficultyConfig.Mode.NORMAL
+ 	CombatLog.clear()
+@@ -62,10 +63,10 @@ func _run_integration() -> void:
+ 	_check("I02", "Alteracao de STR modifica dano efetivo real", float(res_hi["final_damage"]) > float(res_lo["final_damage"]), "lo=%.1f hi=%.1f" % [res_lo["final_damage"], res_hi["final_damage"]])
+ 
+ 	# I03. Alteracao de VIT modifica resistencia efetiva (SoftDEF) real
+-	var vit_lo := player.entity_state.get_stats()["soft_def"]
++	var vit_lo: float = player.entity_state.get_stats()["soft_def"]
+ 	player.entity_state.attributes.set_natural("VIT", 90)
+ 	player.entity_state.recompute_derived_stats(false)
+-	var vit_hi := player.entity_state.get_stats()["soft_def"]
++	var vit_hi: float = player.entity_state.get_stats()["soft_def"]
+ 	_check("I03", "Alteracao de VIT modifica resistencia efetiva (SoftDEF)", float(vit_hi) > float(vit_lo), "lo=%.1f hi=%.1f" % [vit_lo, vit_hi])
+ 
+ 	# I04. Equipamento modifica estatisticas reais do jogador via InventorySys
+@@ -102,6 +103,7 @@ func _run_integration() -> void:
+ 	var gold_before := GameState.gold
+ 	enemy._die(player)
+ 	enemy._die(player)
++	_check("I21", "Morte direta remove o inimigo", enemy.is_queued_for_deletion())
+ 	_check("I09", "Morte real concede abate e ouro apenas uma vez", GameState.total_kills == kills_before + 1 and GameState.gold == gold_before + enemy.gold_reward)
+ 
+ 	# I10. Estado caido e recuperacao na cena jogavel
+@@ -109,6 +111,7 @@ func _run_integration() -> void:
+ 	player.entity_state.hp = 1.0
+ 	player._lose_hp(50.0)
+ 	var was_downed := player.entity_state.is_downed()
++	_check("I22", "Resgate exige inicio autorizado", not player.entity_state.complete_rescue())
+ 	var res_ok := player.entity_state.begin_rescue(ally_es, true, true) and player.entity_state.complete_rescue(0.5)
+ 	_check("I10", "Estado caido e recuperacao na cena jogavel", was_downed and res_ok and player.entity_state.is_alive())
+ 
+@@ -134,7 +137,7 @@ func _run_integration() -> void:
+ 
+ 	# I13 & I14. Duas armas com intervalos independentes e efeito local exclusivo
+ 	var dummy2: EnemyCtrl = ENEMY_SCENE.instantiate()
+-	dummy2.configure({"id": "dw_t", "name": "Dummy DW", "hp": 1000, "defesa": 0}, 1)
++	dummy2.configure({"id": "dw_t", "name": "Dummy DW", "hp": 10000, "defesa": 0}, 1)
+ 	entities.add_child(dummy2)
+ 	await get_tree().physics_frame
+ 	player.entity_state.dual_wield_mastery = true
+@@ -172,9 +175,12 @@ func _run_integration() -> void:
+ 	var sw0 := EquipmentInstance.create("sw0", {"slot": "arma", "rank": 6, "refinement": 0, "base_value": 40.0})
+ 	var sw7 := EquipmentInstance.create("sw7", {"slot": "arma", "rank": 6, "refinement": 7, "base_value": 40.0})
+ 	player.entity_state.equipment["main_hand"] = sw0
+-	var dmg0 := float(ActionSystem.resolve_entity_hit(player.entity_state, dummy2.entity_state, {}, "main_hand", null, {"can_dodge": false, "can_crit": false})["final_damage"])
++	var paired := RandomNumberGenerator.new()
++	paired.seed = 4711
++	var dmg0 := float(ActionSystem.resolve_entity_hit(player.entity_state, dummy2.entity_state, {}, "main_hand", paired, {"can_dodge": false, "can_crit": false})["final_damage"])
+ 	player.entity_state.equipment["main_hand"] = sw7
+-	var dmg7 := float(ActionSystem.resolve_entity_hit(player.entity_state, dummy2.entity_state, {}, "main_hand", null, {"can_dodge": false, "can_crit": false})["final_damage"])
++	paired.seed = 4711
++	var dmg7 := float(ActionSystem.resolve_entity_hit(player.entity_state, dummy2.entity_state, {}, "main_hand", paired, {"can_dodge": false, "can_crit": false})["final_damage"])
+ 	_check("I17", "Enriquecimento R6 +7 aumenta dano real vs R6 +0", dmg7 > dmg0, "+0=%.1f +7=%.1f" % [dmg0, dmg7])
+ 
+ 	# I18. Configuracao de dificuldade altera HP/recompensa do inimigo real
+@@ -187,6 +193,7 @@ func _run_integration() -> void:
+ 	_check("I18", "Dificuldade Mitica altera HP real do inimigo (2.0x)", is_equal_approx(e_myth._cfg_max_hp, e_norm._cfg_max_hp * 2.0), "N=%.0f M=%.0f" % [e_norm._cfg_max_hp, e_myth._cfg_max_hp])
+ 	e_norm.free()
+ 	e_myth.free()
++	GameState.difficulty = DifficultyConfig.Mode.NORMAL
+ 
+ 	# I19. Mudanca de alvo durante conjuracao enfileirada preserva alvo original
+ 	var e_a: EnemyCtrl = ENEMY_SCENE.instantiate()
+@@ -198,13 +205,49 @@ func _run_integration() -> void:
+ 	await get_tree().physics_frame
+ 	player.entity_state.resource = 100.0
+ 	player.entity_state.gcd_left = 0.2
++	var before_a := e_a.hp
++	var before_b := e_b.hp
+ 	player.targeting.set_target(e_a)
+ 	player.action_sys.request_action({"id": "q_bolt", "targeting": "unit_enemy", "base_damage": 35.0, "cost_resource": 10.0, "gcd": true}, e_a.entity_state)
+ 	player.targeting.set_target(e_b) # Troca alvo enquanto enfileirado!
+ 	player.entity_state.gcd_left = 0.0
+-	player.action_sys.tick(0.05)
+-	_check("I19", "Alteracao de alvo durante fila preserva alvo original (AlvoA)", e_a.entity_state.hp < 200.0 and e_b.entity_state.hp == 200.0)
+-
++	paired.seed = 777
++	player.action_sys.tick(0.05, paired)
++	_check("I19", "Alteracao de alvo durante fila preserva alvo original (AlvoA)", e_a.hp < before_a and e_b.hp == before_b)
++
++	var fixed := {"weapon_min": 30.0, "weapon_max": 30.0}
++	var opts := {"attacker_power": 0.0, "target_hard_def": 0.0, "target_soft_def": 0.0, "can_crit": false, "can_dodge": false, "block_chance": 0.0}
++	var before_shield := e_b.hp
++	e_b.entity_state.shield = 40.0
++	ActionSystem.resolve_entity_hit(player.entity_state, e_b.entity_state, fixed, "main_hand", paired, opts)
++	_check("I23", "Absorcao total gasta escudo", e_b.hp == before_shield and is_equal_approx(e_b.entity_state.shield, 10.0))
++	ActionSystem.resolve_entity_hit(player.entity_state, e_b.entity_state, fixed, "main_hand", paired, opts)
++	_check("I24", "Absorcao parcial so uma vez", is_equal_approx(before_shield - e_b.hp, 20.0) and e_b.entity_state.shield == 0.0)
++	var kills := GameState.total_kills
++	e_b.entity_state.apply_damage(10000, player.entity_state)
++	e_b._die(player)
++	_check("I25", "Morte por sinal limpa e paga uma vez", e_b.is_queued_for_deletion() and GameState.total_kills == kills + 1)
++	var other_weapon: EquipmentInstance = player2.entity_state.equipment["main_hand"]
++	inv_sys.backpack.clear()
++	inv_sys.add_item({"slot":"offhand", "id":"test_blade", "category":"adaga", "is_weapon":true, "local_procs":[{"id":"bleed"}]})
++	inv_sys.equip_from_backpack(0)
++	var equipped_off: EquipmentInstance = player.entity_state.equipment["off_hand"]
++	var equip_id := equipped_off.instance_id
++	inv_sys._recalculate_bonuses()
++	_check("I26", "Arma secundaria preserva identidade e efeitos", equipped_off.slot == "arma" and equipped_off.local_procs.size() == 1 and player.entity_state.equipment["off_hand"].instance_id == equip_id)
++	_check("I27", "Inventario nao equipa outros jogadores", player2.entity_state.equipment["main_hand"] == other_weapon and player2.entity_state.equipment.get("off_hand") == null)
++	_check("I28", "Adaga 18% exige ambos os atributos na referencia natural", CombatRules.weapon_attacks_per_sec(1.1, 99, 98, 18) < 2.0 and CombatRules.weapon_attacks_per_sec(1.1, 98, 99, 18) < 2.0 and is_equal_approx(CombatRules.weapon_attacks_per_sec(1.1, 99, 99, 18), 2.0))
++	var panel := arena.get_node("HUD/DevToolsPanel")
++	var button: Button = panel.find_child("ShowcaseButton", true, false)
++	button.pressed.emit()
++	var window: Window = panel.get("_preview")
++	_check("I29", "Vitrine isolada preserva arena", window != null and window.own_world_3d and window.get_child_count() == 1 and arena.is_inside_tree())
++	window.close_requested.emit()
++	var difficulty_btn: Button = panel.find_child("DifficultyButton", true, false)
++	difficulty_btn.pressed.emit()
++	_check("I30", "Painel altera dificuldade dos proximos inimigos", GameState.difficulty == DifficultyConfig.Mode.HEROIC)
++	GameState.difficulty = DifficultyConfig.Mode.NORMAL
++	ally_es.free()
+ 	print("=== TESTES DE INTEGRACAO REAL (%d PASS / %d FAIL) ===" % [passed, failed])
+ 	for line in results:
+ 		print(line)

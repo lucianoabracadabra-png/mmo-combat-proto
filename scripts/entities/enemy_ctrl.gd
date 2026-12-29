@@ -98,14 +98,6 @@ func configure(cfg: Dictionary, wave_num: int = 1) -> void:
 	posture = posture_max
 	gold_reward = int(round(float(gold_reward) * float(diff_cfg["reward_mult"])))
 	xp_reward = int(round(float(xp_reward) * float(diff_cfg["reward_mult"])))
-	defesa = float(cfg.get("defesa", 10.0))
-	base_speed = float(cfg.get("speed", 5.5))
-	attack_range = float(cfg.get("attack_range", 2.5))
-	attack_cooldown = float(cfg.get("attack_cooldown", 1.4))
-	cast_time = float(cfg.get("cast_time", 0.0))
-	telegraph_time = float(cfg.get("telegraph_time", 0.0))
-	posture_max = float(cfg.get("posture_max", 0.0))
-	posture = posture_max
 
 	var col_arr: Array = cfg.get("color", [0.9, 0.25, 0.25])
 	if col_arr.size() >= 3:
@@ -120,7 +112,10 @@ func _ready() -> void:
 	entity_state.hp = _cfg_hp
 	entity_state.exp_reward = xp_reward
 	entity_state.equipment["armadura"] = EquipmentInstance.create("enemy_hide", {"slot": "armadura", "base_value": defesa, "rank": 1})
-	entity_state.died_once.connect(func(_e: EntityState, _k: EntityState) -> void: _finalize_rewards_once())
+	entity_state.recompute_derived_stats(false)
+	entity_state.max_hp = _cfg_max_hp
+	entity_state.hp = _cfg_hp
+	entity_state.died_once.connect(_on_state_death)
 	add_child(entity_state)
 	var arch := AIController.Archetype.MELEE_FIGHTER
 	if _role in ["caster", "toxic"]:
@@ -155,6 +150,9 @@ func _physics_process(delta: float) -> void:
 	if not is_alive():
 		return
 	var dt := minf(delta, 0.05)
+	entity_state.tick_effects(dt)
+	if not is_alive():
+		return
 
 	if _flash_timer > 0.0:
 		_flash_timer -= dt
@@ -255,12 +253,17 @@ func _execute_attack(target: Node3D) -> void:
 		if dist <= attack_range + 1.2:
 			var t_es: EntityState = target.get("entity_state") if target.get("entity_state") is EntityState else null
 			if t_es != null and entity_state != null:
+				if not t_es.is_alive():
+					return
 				var res := ActionSystem.resolve_entity_hit(entity_state, t_es, {
 					"name": mob_name,
 					"is_magic": _role == "caster",
 					"weapon_min": damage * 0.85 * (1.0 - _weaken),
 					"weapon_max": damage * 1.15 * (1.0 - _weaken),
 					"skill_coef": 1.0
+				}, "main_hand", null, {
+					"allow_downed": target.get("allow_downed_state") == true,
+					"active_mitigation": float(target.get("active_mitigation")) if target is PlayerCtrl else 0.0
 				})
 				if target.has_method("_emit_vitals"):
 					target._emit_vitals()
@@ -372,7 +375,7 @@ func _pick_threat_target() -> Node3D:
 			cands.append({"entity": p_es, "pos": (p as Node3D).global_position, "los": true, "is_casting": false})
 		var dec := ai_ctrl.evaluate(global_position, cands)
 		var tgt_es: EntityState = dec.get("target", null)
-		if tgt_es != null and node_map.has(tgt_es.entity_id):
+		if is_instance_valid(tgt_es) and entity_state.is_hostile_to(tgt_es) and tgt_es.is_alive() and node_map.has(tgt_es.entity_id):
 			return node_map[tgt_es.entity_id] as Node3D
 	var best: Node3D = null
 	var best_threat := -1.0
@@ -492,22 +495,16 @@ func sync_from_entity_state(res: Dictionary, source: Node) -> void:
 		_die(source)
 
 
-func _finalize_rewards_once() -> void:
-	if _dead:
-		return
-	_dead = true
-	GameState.total_kills += 1
-	GameState.add_gold(gold_reward)
-	GameState.add_exp(xp_reward)
-	EventBus.entity_died.emit(self, null)
+func _on_state_death(_victim: EntityState, killer: EntityState) -> void:
+	_die(killer.get_parent() if is_instance_valid(killer) else null)
 
 
 func _die(killer: Node) -> void:
 	if _dead:
-		return # P0 FIX: garante morte, XP e loot exatamente uma vez!
-	_finalize_rewards_once()
+		return
+	_dead = true # Marcar antes do sinal sincrono de finalize_death.
 	if entity_state != null:
-		entity_state.finalize_death(killer.get("entity_state") if (killer != null and killer.get("entity_state") is EntityState) else null)
+		entity_state.finalize_death(killer.get("entity_state") as EntityState if is_instance_valid(killer) else null)
 	_end_windup()
 	if drops_poison_on_death:
 		var surf := Area3D.new()
