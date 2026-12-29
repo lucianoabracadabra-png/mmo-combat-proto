@@ -1,0 +1,212 @@
+--- a/scripts/visual/enrichment_shader_demo.gd
++++ b/scripts/visual/enrichment_shader_demo.gd
+@@ -25,7 +25,7 @@
+ 	var start_x := -spacing * float(LEVELS.size()) * 0.5
+ 	for i in range(LEVELS.size() + 1):
+ 		var is_electric_demo := (i == LEVELS.size())
+-		var lvl := 9 if is_electric_demo else LEVELS[i]
++		var lvl: int = 9 if is_electric_demo else LEVELS[i]
+ 		var sword_root := _make_sword(lvl, is_electric_demo)
+ 		sword_root.position = Vector3(start_x + i * spacing, 1.2, 0.0)
+ 		add_child(sword_root)
+--- a/tests/run_all_tests.gd
++++ b/tests/run_all_tests.gd
+@@ -1,6 +1,6 @@
+-extends SceneTree
++extends Node
+ 
+-## Suite completa de testes automatizados (40 cenarios obrigatorios),
++## Suite completa de testes automatizados (40 cenarios obrigatorios + regressao de recurso),
+ ## simulacao de 10 builds com semente controlada, simulacao analitica/probabilistica de refino
+ ## e benchmark progressivo de CPU (1v1, 5v10, 20, 50, 100 entidades).
+ 
+@@ -9,7 +9,16 @@
+ var results: Array[String] = []
+ 
+ 
+-func _init() -> void:
++var _fixtures: Array[EntityState] = []
++
++
++func _entity(label: String, faction: StringName, attrs: Dictionary = {}) -> EntityState:
++	var entity := EntityState.new(label, faction, attrs)
++	_fixtures.append(entity)
++	return entity
++
++
++func _ready() -> void:
+ 	call_deferred("_run_all")
+ 
+ 
+@@ -27,8 +36,8 @@
+ 	rng.seed = 20261229
+ 
+ 	# --- 01..03 Independência entre duas entidades ---
+-	var a := EntityState.new("HeroiA", &"player", {"STR": 30, "VIT": 20})
+-	var b := EntityState.new("HeroiB", &"player", {"STR": 10, "VIT": 10})
++	var a := _entity("HeroiA", &"player", {"STR": 30, "VIT": 20})
++	var b := _entity("HeroiB", &"player", {"STR": 10, "VIT": 10})
+ 	a.attributes.set_natural("STR", 55)
+ 	_check("T01", "Independencia de atributos entre duas entidades", a.attributes.get_natural("STR") == 55 and b.attributes.get_natural("STR") == 10, "A=55 B=10")
+ 
+@@ -39,12 +48,15 @@
+ 	_check("T03", "Independencia de recursos", a.resource == 15.0 and b.resource == 100.0)
+ 
+ 	# --- 04..06 Conjuracao, cancelamento, morte e fila preservando alvo ---
+-	var enemy1 := EntityState.new("Inimigo1", &"enemy", {"VIT": 15})
+-	var enemy2 := EntityState.new("Inimigo2", &"enemy", {"VIT": 15})
++	var enemy1 := _entity("Inimigo1", &"enemy", {"VIT": 15})
++	var enemy2 := _entity("Inimigo2", &"enemy", {"VIT": 15})
+ 	var act_a := ActionSystem.new(a)
+ 	var hp_e1_before := enemy1.hp
++	var denied := act_a.request_action({"id": "sem_recurso", "cost_resource": 20, "cast_time": 1.5}, enemy1)
++	_check("T41", "Sem recurso nao inicia cast", denied.get("reason") == "INSUFFICIENT_RESOURCE" and not act_a.is_busy() and a.resource == 15.0)
++	a.resource = 100.0
+ 	var req := act_a.request_action({"id": "bola", "name": "Bola", "targeting": "unit_enemy", "cast_time": 1.5, "cost_resource": 20, "base_damage": 60}, enemy1)
+-	var res_before_cancel := a.resource
++	var res_before_cancel := 100.0
+ 	var interrupted := act_a.interrupt_current("STUN")
+ 	act_a.tick(2.0, rng)
+ 	_check("T04", "Cancelamento de conjuracao sem efeito ou gasto", req["ok"] and interrupted and enemy1.hp == hp_e1_before and a.resource == res_before_cancel)
+@@ -91,8 +103,8 @@
+ 		InventoryService.loot_item(a, EquipmentInstance.create("loot_%d" % i, {"weight": 1.0}), fallback)
+ 	_check("T10", "Inventario cheio preserva item no fallback sem perda", a.inventory_items.size() == 2 and fallback.size() == 1)
+ 
+-	var dist_a := EntityState.new("DistA", &"player")
+-	var dist_b := EntityState.new("DistB", &"player")
++	var dist_a := _entity("DistA", &"player")
++	var dist_b := _entity("DistB", &"player")
+ 	dist_a.inventory_capacity = 5
+ 	dist_b.inventory_capacity = 5
+ 	var loot_pool: Array = []
+@@ -115,7 +127,7 @@
+ 
+ 	# --- 12..15 Projeteis (parede, guiado, perfurante, multiplas entidades) ---
+ 	var arena := Node3D.new()
+-	root.add_child(arena)
++	get_tree().root.add_child(arena)
+ 	var wall := StaticBody3D.new()
+ 	wall.collision_layer = 1
+ 	var w_col := CollisionShape3D.new()
+@@ -125,8 +137,8 @@
+ 	wall.add_child(w_col)
+ 	wall.position = Vector3(0, 1, -5)
+ 	arena.add_child(wall)
+-	await physics_frame
+-	await physics_frame
++	await get_tree().physics_frame
++	await get_tree().physics_frame
+ 
+ 	var p_wall := Projectile.launch_advanced(arena, {"mode": Projectile.Mode.STRAIGHT, "from": Vector3(0, 1, 0), "direction": Vector3(0, 0, -1), "speed": 100.0, "collides_world": true})
+ 	p_wall._physics_process(0.05) # segment (0,1,0)->(0,1,-5) hits wall!
+@@ -185,16 +197,20 @@
+ 	_check("T20", "Dano pode ser reduzido a zero", float(zero_res["final_damage"]) == 0.0)
+ 
+ 	# --- 21..23 Duas armas independentes, limite 2/s por arma, efeito local isolado ---
+-	var dw := EntityState.new("DualWielder", &"player", {"AGI": 200, "DEX": 100})
++	var dw := _entity("DualWielder", &"player", {"AGI": 5, "DEX": 5})
+ 	dw.dual_wield_mastery = true
+ 	dw.equipment["main_hand"] = EquipmentInstance.create("dagger_l", {"slot": "arma", "base_aps": 1.8, "local_procs": [{"id": "poison_left", "chance": 1.0, "duration": 4.0, "value": 5.0}]})
+ 	dw.equipment["off_hand"] = EquipmentInstance.create("dagger_r", {"slot": "arma", "base_aps": 1.2, "local_procs": []})
+ 	var p_main := dw.get_weapon_profile("main_hand")
+ 	var p_off := dw.get_weapon_profile("off_hand")
+-	_check("T21", "Duas armas com velocidades independentes", float(p_main["aps"]) != float(p_off["aps"]), "M=%.2f O=%.2f" % [p_main["aps"], p_off["aps"]])
+-	_check("T22", "Limite de 2.0 ataques/s por arma (max 4.0 dual wield)", float(p_main["aps"]) <= 2.0 and float(p_off["aps"]) <= 2.0 and (float(p_main["aps"]) + float(p_off["aps"])) <= 4.0)
++	_check("T21", "Duas armas com velocidades independentes", is_equal_approx(float(p_main["aps"]), 1.89) and is_equal_approx(float(p_off["aps"]), 1.26), "M=%.2f O=%.2f" % [p_main["aps"], p_off["aps"]])
++	dw.attributes.set_natural("AGI", 99)
++	dw.attributes.set_natural("DEX", 99)
++	p_main = dw.get_weapon_profile("main_hand")
++	p_off = dw.get_weapon_profile("off_hand")
++	_check("T22", "Limite de 2.0 ataques/s por arma (max 4.0 dual wield)", float(p_main["aps"]) == 2.0 and float(p_off["aps"]) == 2.0 and (float(p_main["aps"]) + float(p_off["aps"])) <= 4.0)
+ 
+-	var dw_dummy := EntityState.new("DummyDW", &"enemy", {"VIT": 10})
++	var dw_dummy := _entity("DummyDW", &"enemy", {"VIT": 10})
+ 	dw_dummy.max_hp = 5000.0; dw_dummy.hp = 5000.0
+ 	var dw_act := ActionSystem.new(dw)
+ 	dw_act.try_weapon_attack("off_hand", dw_dummy, rng, {"can_dodge": false})
+@@ -204,12 +220,12 @@
+ 	_check("T23", "Ativacao exclusiva de efeitos locais da arma correta", not off_poison and main_poison)
+ 
+ 	# --- 24..25 Prevencao de loop de reflexao e acumulo/expiracao ---
+-	var rec_ent := EntityState.new("LoopGuard", &"player")
++	var rec_ent := _entity("LoopGuard", &"player")
+ 	var ok_deep := rec_ent.add_effect({"id": "deep_ref", "causal_depth": CombatRules.MAX_REFLECTION_DEPTH + 1})
+ 	var ok_norm := rec_ent.add_effect({"id": "norm_ref", "causal_depth": 0, "duration": 1.0})
+ 	_check("T24", "Prevencao de ciclos infinitos de reflexao", not ok_deep and ok_norm)
+ 
+-	var st_ent := EntityState.new("StackEnt", &"player")
++	var st_ent := _entity("StackEnt", &"player")
+ 	st_ent.add_effect({"id": "bleed", "kind": "buff", "duration": 0.1, "max_stacks": 3}, EntityState.StackRule.STACK)
+ 	st_ent.add_effect({"id": "bleed", "kind": "buff", "duration": 0.1, "max_stacks": 3}, EntityState.StackRule.STACK)
+ 	var stacked := int(st_ent.active_effects[0]["stacks"]) == 2
+@@ -219,14 +235,14 @@
+ 	_check("T25", "Acumulo e expiracao de efeitos", stacked and not st_ent.has_effect("bleed"))
+ 
+ 	# --- 26..28 Morte XP unico, caido recuperado, regras de dificuldade ---
+-	var killer := EntityState.new("Killer", &"player")
+-	var victim := EntityState.new("Victim", &"enemy")
++	var killer := _entity("Killer", &"player")
++	var victim := _entity("Victim", &"enemy")
+ 	victim.exp_reward = 100
+ 	victim.finalize_death(killer)
+ 	victim.finalize_death(killer)
+ 	_check("T26", "Morte concedendo experiencia uma unica vez", killer.exp_points == 100)
+ 
+-	var downed_ally := EntityState.new("Ally", &"player")
++	var downed_ally := _entity("Ally", &"player")
+ 	downed_ally.enter_downed()
+ 	var rescued := downed_ally.begin_rescue(killer, true, false) and downed_ally.complete_rescue(0.4)
+ 	_check("T27", "Personagem caido sendo recuperado", rescued and downed_ally.is_alive())
+@@ -296,8 +312,8 @@
+ 
+ 	# --- 40 Ausencia de dependencias circulares nas operacoes fundamentais ---
+ 	var env_rx := EnvironmentInteraction.resolve_element_pair("AGUA", "RAIO")
+-	var ai_test := AIController.new(EntityState.new("SupAI", &"player"), AIController.Archetype.SUPPORT)
+-	var hurt := EntityState.new("Hurt", &"player")
++	var ai_test := AIController.new(_entity("SupAI", &"player"), AIController.Archetype.SUPPORT)
++	var hurt := _entity("Hurt", &"player")
+ 	hurt.hp = hurt.max_hp * 0.2
+ 	var ai_dec := ai_test.evaluate(Vector3.ZERO, [{"entity": hurt, "pos": Vector3(5, 0, 0), "los": true}])
+ 	_check("T40", "Integracao limpa (Ambiente + IA + Sistemas fundamentais)", str(env_rx["reaction"]) == "ELETRIFICADA" and ai_dec["intent"] == AIController.Intent.HEAL_ALLY)
+@@ -322,7 +338,11 @@
+ 	# --- Benchmark Progressivo de CPU (Headless, NAO e FPS GPU!) ---
+ 	_run_cpu_benchmarks()
+ 
+-	quit(1 if failed > 0 else 0)
++	for fixture in _fixtures:
++		if is_instance_valid(fixture):
++			fixture.free()
++	_fixtures.clear()
++	get_tree().quit(1 if failed > 0 else 0)
+ 
+ 
+ func _run_10_build_simulation(rng: RandomNumberGenerator) -> void:
+@@ -340,8 +360,8 @@
+ 		{"name": "Hibrido", "attrs": {"STR": 40, "AGI": 40, "DEX": 40, "INT": 40, "RAC": 35, "PER": 35, "VIT": 40, "VOL": 35, "LUK": 35}, "magic": false, "aps": 1.2, "wmin": 20, "wmax": 30}
+ 	]
+ 	for b in builds:
+-		var ent := EntityState.new(b["name"], &"player", b["attrs"])
+-		var dummy := EntityState.new("Alvo", &"enemy", {"STR": 35, "VIT": 35, "VOL": 25, "AGI": 25, "DEX": 40, "LUK": 15})
++		var ent := _entity(b["name"], &"player", b["attrs"])
++		var dummy := _entity("Alvo", &"enemy", {"STR": 35, "VIT": 35, "VOL": 25, "AGI": 25, "DEX": 40, "LUK": 15})
+ 		var st := ent.get_stats()
+ 		var d_st := dummy.get_stats()
+ 		var total_dmg := 0.0
+@@ -388,7 +408,7 @@
+ 		var cands: Array[Dictionary] = []
+ 		for i in range(n):
+ 			var fac := &"player" if (i < maxi(1, n / 3)) else &"enemy"
+-			var e := EntityState.new("E%d" % i, fac, {"STR": 20, "AGI": 20, "VIT": 20})
++			var e := _entity("E%d" % i, fac, {"STR": 20, "AGI": 20, "VIT": 20})
+ 			e.add_effect({"id": "bench_dot", "kind": "hot", "duration": 10.0, "value": 2.0})
+ 			var ai := AIController.new(e, (i % 3) as AIController.Archetype)
+ 			ents.append(e)
+--- /dev/null
++++ b/tests/run_all_tests.tscn
+@@ -0,0 +1,6 @@
++[gd_scene load_steps=2 format=3]
++
++[ext_resource type="Script" path="res://tests/run_all_tests.gd" id="1_tests"]
++
++[node name="RunAllTests" type="Node"]
++script = ExtResource("1_tests")

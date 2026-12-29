@@ -178,12 +178,29 @@ static func _hit(player: Node3D, skill: Dictionary, enemy: Node3D) -> void:
 		if bool(skill.get("detonate_dots", false)):
 			base += enemy.consume_dots() * 1.5
 		var crit := 5.0 + float(stats.get("critico", 10.0)) + float(skill.get("crit_bonus", 0.0))
-		var res := CombatMath.compute_damage(base, power, float(skill.get("coef_poder", 0.8)), enemy.defesa, GameState.level, crit, 0.0, 1.0, mult)
-		var amount := float(res["damage"])
-		if bool(res["is_crit"]):
-			amount *= 1.0 + float(stats.get("dano_crit_pct", 0.0)) / 100.0
-		total_dealt = amount
-		enemy.take_damage(amount, player, element, bool(res["is_crit"]))
+		var p_es: EntityState = player.get("entity_state") if player.get("entity_state") is EntityState else null
+		var e_es: EntityState = enemy.get("entity_state") if enemy.get("entity_state") is EntityState else null
+		if p_es != null and e_es != null:
+			var is_magic := element not in ["FISICO"]
+			var resolved := ActionSystem.resolve_entity_hit(p_es, e_es, {
+				"name": str(skill.get("name", skill.get("id", "Skill"))),
+				"is_magic": is_magic,
+				"element": element,
+				"weapon_min": base * 0.85,
+				"weapon_max": base * 1.15,
+				"skill_coef": float(skill.get("coef_poder", 0.8)),
+				"crit_bonus": float(skill.get("crit_bonus", 0.0))
+			}, "main_hand", null, {"modifiers": [{"mult": mult}]})
+			total_dealt = float(resolved["final_damage"])
+			if enemy.has_method("sync_from_entity_state"):
+				enemy.sync_from_entity_state(resolved, player)
+		else:
+			var res := CombatMath.compute_damage(base, power, float(skill.get("coef_poder", 0.8)), enemy.defesa, GameState.level, crit, 0.0, 1.0, mult)
+			var amount := float(res["damage"])
+			if bool(res["is_crit"]):
+				amount *= 1.0 + float(stats.get("dano_crit_pct", 0.0)) / 100.0
+			total_dealt = amount
+			enemy.take_damage(amount, player, element, bool(res["is_crit"]))
 
 	var steal: float = float(skill.get("lifesteal", 0.0)) + player.buff_value("lifesteal") + float(stats.get("roubo_vida_pct", 0.0)) / 100.0
 	if steal > 0.0 and total_dealt > 0.0:

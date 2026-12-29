@@ -15,6 +15,20 @@ const HARD_DEF_SCALE: float = 400.0
 const HARD_MDEF_CAP_MITIGATION: float = 0.90
 const HARD_MDEF_SCALE: float = 400.0
 
+# [PROVISORIO] Cadencia base por categoria de arma (ataques/segundo antes de atributos/bonus).
+# Apenas armas leves (adaga/manopla) com 99 AGI / 99 DEX + bonus especializado (+18% ASPD) chegam a 2.0/s.
+const WEAPON_BASE_APS_BY_CATEGORY := {
+	"adaga": 1.10,
+	"manopla": 1.05,
+	"espada": 0.95,
+	"arco": 0.90,
+	"lanca": 0.80,
+	"machado": 0.72,
+	"cajado": 0.70,
+	"martelo": 0.65,
+	"desarmado": 0.85
+}
+
 # [PROVISORIO] Parametros de estabilidade de dano por categoria de arma
 const WEAPON_MIN_RATIO_BY_CATEGORY := {
 	"adaga": 0.65,
@@ -53,12 +67,18 @@ static func downed_survival_seconds(vit: float) -> float:
 	return 15.0 + maxf(0.0, vit) * 0.45
 
 
-## [PROVISORIO] Velocidade de ataque por arma em golpes/segundo (limite absoluto 2.0/s por arma)
+## [PROVISORIO] Velocidade de ataque por arma em golpes/segundo (limite absoluto 2.0/s por arma).
+## AGI (0.0052) possui ~3.7x mais peso que DEX (0.0014).
+## Ex.: Adaga 1.10 -> AGI 5/DEX 5 = 1.14/s | AGI 99/DEX 99 sem gear = 1.82/s | AGI 99/DEX 99 + 18% ASPD = 2.00/s.
 static func weapon_attacks_per_sec(base_aps: float, agi: float, dex: float, bonus_aspd_pct: float = 0.0, has_offhand_penalty: bool = false) -> float:
-	var raw := base_aps * (1.0 + maxf(0.0, agi) * 0.008 + maxf(0.0, dex) * 0.002 + bonus_aspd_pct / 100.0)
+	var raw := base_aps * (1.0 + maxf(0.0, agi) * 0.0052 + maxf(0.0, dex) * 0.0014 + bonus_aspd_pct / 100.0)
 	if has_offhand_penalty:
 		raw *= 0.70
 	return clampf(raw, 0.2, MAX_ASPD_PER_WEAPON)
+
+
+static func base_aps_for_category(category: String) -> float:
+	return float(WEAPON_BASE_APS_BY_CATEGORY.get(category, 0.90))
 
 
 ## [PROVISORIO] GCD: referencia 1.5s, piso 0.75s escalando com RAC / haste

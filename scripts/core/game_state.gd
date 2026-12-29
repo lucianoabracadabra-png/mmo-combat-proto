@@ -12,6 +12,7 @@ var gold: int = 100
 var current_wave: int = 0
 var in_combat: bool = false
 var endless_mode: bool = false
+var difficulty: DifficultyConfig.Mode = DifficultyConfig.Mode.NORMAL
 
 var total_damage_dealt: float = 0.0
 var total_healing_done: float = 0.0

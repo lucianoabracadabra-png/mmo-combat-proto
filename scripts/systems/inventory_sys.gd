@@ -121,6 +121,29 @@ func _recalculate_bonuses() -> void:
 	GameState.set_bonuses = active_4pc
 	GameState.active_special_affixes = specials
 	for p in get_tree().get_nodes_in_group(&"player"):
+		var p_es: EntityState = p.get("entity_state") if p.get("entity_state") is EntityState else null
+		if p_es != null:
+			# Sincroniza instancias reais EquipmentInstance na EntityState do jogador!
+			var slot_map := {"arma": "main_hand", "offhand": "off_hand", "elmo": "elmo", "armadura": "armadura", "amuleto": "amuleto", "anel": "anel"}
+			for s_key in slot_map.keys():
+				var it_d: Dictionary = equipped.get(s_key, {})
+				var dest_slot: String = slot_map[s_key]
+				if not it_d.is_empty():
+					var opts: Array[Dictionary] = []
+					var st_d: Dictionary = it_d.get("stats", {})
+					for k in st_d.keys():
+						opts.append({"stat": str(k), "value": float(st_d[k]), "eligible_for_excellence": true})
+					var eq_inst := EquipmentInstance.create(str(it_d.get("base_id", it_d.get("id", s_key))), {
+						"name": str(it_d.get("name", s_key)),
+						"slot": "arma" if s_key == "arma" else s_key,
+						"rank": maxi(1, int(it_d.get("rarity_rank", 1))),
+						"refinement": int(it_d.get("refinement", 0)),
+						"base_value": float(st_d.get("poder", st_d.get("defesa", 12.0))),
+						"native_options": opts
+					})
+					p_es.equipment[dest_slot] = eq_inst
+				elif s_key != "arma":
+					p_es.equipment[dest_slot] = null
 		if p.has_method("recalculate_vitals"):
 			p.recalculate_vitals(false)
 

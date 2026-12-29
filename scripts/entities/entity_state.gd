@@ -163,11 +163,12 @@ func get_weapon_profile(hand: String = "main_hand") -> Dictionary:
 		var w := eq as EquipmentInstance
 		var dmg := w.compute_weapon_damage_range(true)
 		var is_off := (hand == "off_hand")
+		var bonus_aspd := float(get_equipment_bonuses().get("aspd_pct", 0.0)) + float(get_equipment_bonuses().get("aceleracao", 0.0)) * 0.2
 		var aps := CombatRules.weapon_attacks_per_sec(
 			w.base_aps,
 			attributes.get_total("AGI"),
 			attributes.get_total("DEX"),
-			0.0,
+			bonus_aspd,
 			is_off and not dual_wield_mastery
 		)
 		return {

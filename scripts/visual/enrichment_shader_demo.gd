@@ -25,7 +25,7 @@ func _build_showcase() -> void:
 	var start_x := -spacing * float(LEVELS.size()) * 0.5
 	for i in range(LEVELS.size() + 1):
 		var is_electric_demo := (i == LEVELS.size())
-		var lvl := 9 if is_electric_demo else LEVELS[i]
+		var lvl: int = 9 if is_electric_demo else LEVELS[i]
 		var sword_root := _make_sword(lvl, is_electric_demo)
 		sword_root.position = Vector3(start_x + i * spacing, 1.2, 0.0)
 		add_child(sword_root)

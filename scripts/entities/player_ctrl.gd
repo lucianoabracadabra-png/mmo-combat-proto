@@ -1,16 +1,44 @@
 class_name PlayerCtrl
 extends CharacterBody3D
 
-## WoW-style 3D third-person player controller with orbital camera, targeting, auto-attack, and Rewind.
+## Controlador 3D do jogador integrado a EntityState (fonte unica de verdade),
+## ActionSystem (dual-wield / fila / cancelamento) e CombatRules (via CombatLog).
 
 const PET_SCENE := preload("res://scenes/entities/pet_base.tscn")
 
 @export var body_radius: float = 0.5
+@export var allow_downed_state: bool = false
 
-var hp: float = 180.0
-var max_hp: float = 180.0
-var resource: float = 100.0
-var max_resource: float = 100.0
+var entity_state: EntityState = null
+var action_sys: ActionSystem = null
+
+# Propriedades espelho: delegam diretamente para EntityState (sem HP/recurso duplicado!)
+var hp: float:
+	get: return entity_state.hp if entity_state != null else 180.0
+	set(v):
+		if entity_state != null:
+			entity_state.hp = v
+var max_hp: float:
+	get: return entity_state.max_hp if entity_state != null else 180.0
+	set(v):
+		if entity_state != null:
+			entity_state.max_hp = v
+var resource: float:
+	get: return entity_state.resource if entity_state != null else 100.0
+	set(v):
+		if entity_state != null:
+			entity_state.resource = v
+var max_resource: float:
+	get: return entity_state.max_resource if entity_state != null else 100.0
+	set(v):
+		if entity_state != null:
+			entity_state.max_resource = v
+var shield: float:
+	get: return entity_state.shield if entity_state != null else 0.0
+	set(v):
+		if entity_state != null:
+			entity_state.shield = v
+
 var resource_name: String = "Fluxo"
 var resource_regen: float = 8.0
 var attack_range: float = 18.0
@@ -21,14 +49,12 @@ var signature_skill_id: String = ""
 var active_mitigation: float = 0.0
 var _mitigation_timer: float = 0.0
 var _auto_attack_enabled: bool = false
-var _auto_attack_timer: float = 0.0
 var _yaw: float = 0.0
 var _pitch: float = -32.0
 var _orbiting: bool = false
 var _rewind_history: Array[Dictionary] = []
 var _rewind_timer: float = 0.0
 var resource_mode: String = "spend"
-var shield: float = 0.0
 var _shield_timer: float = 0.0
 var _buffs: Dictionary = {} # nome -> {value, left}
 var _overheat_timer: float = 0.0
@@ -38,7 +64,7 @@ var _next_skill_bonus: float = 0.0
 var _next_skill_timer: float = 0.0
 var _dead: bool = false
 var _in_thorns: bool = false
-var entity_state: EntityState = null
+var _basic_weapon_timer: float = 0.0
 
 @onready var cam_pivot: Node3D = $CamPivot
 @onready var spring_arm: SpringArm3D = $CamPivot/SpringArm3D
@@ -50,20 +76,59 @@ var entity_state: EntityState = null
 
 func _ready() -> void:
 	add_to_group(&"player")
-	entity_state = EntityState.new("Jogador", &"player", {"STR": 18, "AGI": 16, "DEX": 16, "INT": 18, "RAC": 14, "PER": 14, "VIT": 16, "VOL": 14, "LUK": 12})
-	entity_state.controller_type = &"human"
-	add_child(entity_state)
+	_init_entity_state()
 	skill_exec.setup(self)
 	_load_build_from_state()
 	_spawn_pet_if_needed()
+
+
+func _init_entity_state() -> void:
+	if entity_state != null:
+		return
+	var cls := DataDB.get_class_data(GameState.selected_class_id)
+	var base: Dictionary = cls.get("base_stats", {})
+	var attrs := _derive_initial_attributes(GameState.selected_root_id)
+	entity_state = EntityState.new(str(cls.get("name", "Jogador")), &"player", attrs)
+	entity_state.controller_type = &"human"
+	entity_state.class_base_stats = base.duplicate(true)
+	# Arma inicial individual (EquipmentInstance real conectada a mao principal)
+	var is_melee := float(cls.get("range", 18.0)) <= 5.0
+	var starter_cat := "espada" if is_melee else ("arco" if GameState.selected_root_id == "arqueiro" else "cajado")
+	var starter := EquipmentInstance.create("starter_" + starter_cat, {
+		"name": "Arma Inicial (%s)" % starter_cat.capitalize(),
+		"slot": "arma",
+		"category": starter_cat,
+		"rank": 1,
+		"refinement": 0,
+		"base_value": 16.0,
+		"base_damage_min": 12.0,
+		"base_damage_max": 22.0
+	})
+	entity_state.equipment["main_hand"] = starter
+	entity_state.recompute_derived_stats(true)
+	entity_state.died_once.connect(_on_entity_died_once)
+	add_child(entity_state)
+	action_sys = ActionSystem.new(entity_state)
+
+
+func _derive_initial_attributes(root_id: String) -> Dictionary:
+	match root_id:
+		"guerreiro": return {"STR": 28, "AGI": 16, "DEX": 18, "INT": 8, "RAC": 10, "PER": 10, "VIT": 28, "VOL": 14, "LUK": 10}
+		"mago": return {"STR": 8, "AGI": 12, "DEX": 12, "INT": 30, "RAC": 24, "PER": 22, "VIT": 14, "VOL": 20, "LUK": 12}
+		"arqueiro": return {"STR": 14, "AGI": 26, "DEX": 28, "INT": 8, "RAC": 12, "PER": 18, "VIT": 14, "VOL": 10, "LUK": 18}
+		"ladino": return {"STR": 18, "AGI": 30, "DEX": 26, "INT": 8, "RAC": 12, "PER": 16, "VIT": 14, "VOL": 10, "LUK": 22}
+		"padre": return {"STR": 14, "AGI": 14, "DEX": 14, "INT": 22, "RAC": 18, "PER": 14, "VIT": 24, "VOL": 26, "LUK": 14}
+		_: return {"STR": 18, "AGI": 16, "DEX": 16, "INT": 18, "RAC": 16, "PER": 14, "VIT": 18, "VOL": 16, "LUK": 14}
 
 
 func _load_build_from_state() -> void:
 	var cls := DataDB.get_class_data(GameState.selected_class_id)
 	var sp := DataDB.get_spec(GameState.selected_spec_id)
 	resource_name = str(cls.get("resource_name", "Recurso"))
+	entity_state.resource_name = resource_name
 	max_resource = float(cls.get("resource_max", 100.0))
 	resource_mode = str(cls.get("resource_mode", "spend"))
+	entity_state.resource_mode = resource_mode
 	resource = 0.0 if resource_mode == "heat" else max_resource
 	resource_regen = float(cls.get("resource_regen", 8.0))
 	attack_range = float(cls.get("range", 18.0))
@@ -73,24 +138,33 @@ func _load_build_from_state() -> void:
 	for sid in cls.get("skill_ids", []):
 		skill_ids.append(str(sid))
 	signature_skill_id = str(sp.get("signature_skill_id", ""))
+	entity_state.known_skills = skill_ids.duplicate()
 
 	recalculate_vitals(true)
 
 
 func recalculate_vitals(reset_to_full: bool = false) -> void:
-	var stats := GameState.get_computed_player_stats()
-	max_hp = float(stats.get("vida_max", 180.0))
-	max_resource = float(DataDB.get_class_data(GameState.selected_class_id).get("resource_max", 100.0)) + float(stats.get("recurso_max_bonus", 0.0))
+	if entity_state == null:
+		return
+	var legacy_stats := GameState.get_computed_player_stats()
+	# Sincroniza atributos/bonus extras do GameState em EntityState sem gerar HP gratuito!
+	entity_state.attributes.clear_kind("equipment")
+	for st_key in ["STR", "AGI", "DEX", "INT", "RAC", "PER", "VIT", "VOL", "LUK"]:
+		var val := float(GameState.equipment_bonuses.get(st_key, 0.0))
+		if val != 0.0:
+			entity_state.attributes.add_modifier(st_key, val, "equipment", "equip_sys")
+	entity_state.recompute_derived_stats(false)
+	var bonus_hp := float(legacy_stats.get("vida_max", 180.0))
+	var derived_hp := float(entity_state.derived_stats.get("max_hp", 180.0))
+	entity_state.max_hp = maxf(derived_hp, bonus_hp)
+	entity_state.max_resource = float(DataDB.get_class_data(GameState.selected_class_id).get("resource_max", 100.0)) + float(legacy_stats.get("recurso_max_bonus", 0.0))
 	if resource_mode == "heat":
-		max_resource += float(stats.get("heat_cap", 0.0))
+		entity_state.max_resource += float(legacy_stats.get("heat_cap", 0.0))
 	if reset_to_full:
-		hp = max_hp
+		entity_state.hp = entity_state.max_hp
 	else:
-		# P0.3 FIX: equipar/desequipar ou recalcular vitais NUNCA gera HP gratuito!
-		hp = minf(hp, max_hp)
-	if entity_state != null:
-		entity_state.max_hp = max_hp
-		entity_state.hp = hp
+		# P0.3 FIX: nunca gera HP gratuito ao equipar/desequipar!
+		entity_state.hp = minf(entity_state.hp, entity_state.max_hp)
 	_emit_vitals()
 
 
@@ -188,6 +262,11 @@ func _trigger_skill(skill_id: String) -> void:
 func _physics_process(delta: float) -> void:
 	var dt := minf(delta, 0.05)
 
+	if entity_state != null:
+		entity_state.tick_effects(dt)
+	if action_sys != null:
+		action_sys.tick(dt)
+
 	if _mitigation_timer > 0.0:
 		_mitigation_timer -= dt
 		if _mitigation_timer <= 0.0:
@@ -232,24 +311,39 @@ func _physics_process(delta: float) -> void:
 
 	skill_exec.tick(dt)
 
-	if _auto_attack_timer > 0.0:
-		_auto_attack_timer -= dt
-	if _auto_attack_enabled and _auto_attack_timer <= 0.0 and targeting.current_target != null:
+	_basic_weapon_timer = maxf(0.0, _basic_weapon_timer - dt)
+	if _auto_attack_enabled and targeting.current_target != null:
 		_try_basic_attack()
 
 
+## Ataques basicos usam ActionSystem.try_weapon_attack (cadencia real por mao <= 2.0/s!).
 func _try_basic_attack() -> void:
 	var target := targeting.current_target
-	if target == null or not is_instance_valid(target):
+	if target == null or not is_instance_valid(target) or (target.has_method("is_alive") and not target.is_alive()):
 		return
 	var tr := float(target.get("body_radius")) if target.get("body_radius") != null else 0.6
-	if CombatMath.effective_xz_distance(global_position, target.global_position, body_radius, tr) <= attack_range:
+	if CombatMath.effective_xz_distance(global_position, target.global_position, body_radius, tr) > attack_range:
+		return
+
+	var target_es: EntityState = target.get("entity_state") if target.get("entity_state") is EntityState else null
+	if target_es != null and action_sys != null:
+		var basic_res := action_sys.try_weapon_attack("main_hand", target_es)
+		if bool(basic_res.get("ok", false)):
+			var res: Dictionary = basic_res["resolution"]
+			if target.has_method("sync_from_entity_state"):
+				target.sync_from_entity_state(res, self)
+			gain_resource(float(DataDB.get_skill(basic_attack_id).get("gain_resource", 6.0)))
+		var off_eq: Variant = entity_state.equipment.get("off_hand", null)
+		if off_eq is EquipmentInstance and (off_eq as EquipmentInstance).slot == "arma":
+			var off_res := action_sys.try_weapon_attack("off_hand", target_es)
+			if bool(off_res.get("ok", false)) and target.has_method("sync_from_entity_state"):
+				target.sync_from_entity_state(off_res["resolution"], self)
+	elif _basic_weapon_timer <= 0.0:
 		var basic := DataDB.get_skill(basic_attack_id)
-		_auto_attack_timer = float(basic.get("cooldown", 0.9))
+		_basic_weapon_timer = float(basic.get("cooldown", 0.9))
 		skill_exec.try_cast(basic_attack_id, target)
 
 
-## Usado também pelos botões da barra de habilidades. Índice 4 = assinatura.
 func use_slot(index: int) -> void:
 	if index < skill_ids.size():
 		_trigger_skill(skill_ids[index])
@@ -341,17 +435,19 @@ func _process_buffs(dt: float) -> void:
 			_lose_hp(chunk)
 
 
-func _lose_hp(amount: float) -> void:
+func _on_entity_died_once(_e: EntityState, _killer: EntityState) -> void:
 	if _dead:
 		return
-	hp = maxf(0.0, hp - amount)
-	if entity_state != null:
-		entity_state.hp = hp
+	_dead = true
+	skill_exec.cancel_cast()
+	EventBus.run_defeat.emit(GameState.current_wave)
+
+
+func _lose_hp(amount: float) -> void:
+	if _dead or entity_state == null:
+		return
+	entity_state.apply_damage(amount, null, allow_downed_state)
 	_emit_vitals()
-	if hp <= 0.0:
-		_dead = true
-		skill_exec.cancel_cast() # P0.1 FIX: morte interrompe conjuracao e timers!
-		EventBus.run_defeat.emit(GameState.current_wave)
 
 
 func get_current_target() -> Node3D:
@@ -382,29 +478,43 @@ func apply_active_mitigation(pct: float, dur: float) -> void:
 
 
 func heal(amount: float) -> void:
-	amount *= 1.0 + float(GameState.get_computed_player_stats().get("sustento_cura_pct", 0.0)) / 100.0
-	hp = minf(max_hp, hp + amount)
-	GameState.total_healing_done += amount
-	EventBus.show_floating_text.emit(global_position + Vector3(0, 1.8, 0), "+%d" % int(round(amount)), Color(0.3, 1.0, 0.45))
+	if entity_state == null:
+		return
+	var scaled := amount * (1.0 + float(GameState.get_computed_player_stats().get("sustento_cura_pct", 0.0)) / 100.0)
+	var gained := entity_state.apply_heal(scaled)
+	GameState.total_healing_done += gained
+	EventBus.show_floating_text.emit(global_position + Vector3(0, 1.8, 0), "+%d" % int(round(gained)), Color(0.3, 1.0, 0.45))
 	_emit_vitals()
 
 
-func take_damage(amount: float, source: Node = null, _element: String = "FISICO", _is_crit: bool = false) -> void:
-	if _dead:
+func take_damage(amount: float, source: Node = null, element: String = "FISICO", _is_crit: bool = false) -> void:
+	if _dead or entity_state == null:
 		return
-	var stats := GameState.get_computed_player_stats()
-	var evasion := float(stats.get("evasao_pct", 0.0)) / 100.0 + buff_value("evasion")
-	if randf() < minf(evasion, 0.75):
+	var d_st := entity_state.get_stats()
+	var res := CombatRules.resolve_attack({
+		"source_name": source.name if source != null else "Ambiente",
+		"target_name": entity_state.display_name,
+		"action_name": "Golpe Recebido",
+		"element": element,
+		"weapon_min": amount,
+		"weapon_max": amount,
+		"attacker_power": 0.0,
+		"skill_coef": 1.0,
+		"target_hard_def": float(d_st["hard_def"]),
+		"target_soft_def": float(d_st["soft_def"]),
+		"target_dodge": float(d_st["dodge"]),
+		"target_perfect_dodge": float(d_st["perfect_dodge"]),
+		"active_mitigation": active_mitigation,
+		"target_shield": entity_state.shield,
+		"can_crit": false,
+		"can_dodge": true
+	})
+	if CombatLog != null:
+		CombatLog.record(res)
+	if str(res["outcome"]) in ["DODGED", "PERFECT_DODGE"]:
 		EventBus.show_floating_text.emit(global_position + Vector3(0, 1.8, 0), "ESQUIVA", Color(0.8, 0.9, 1.0))
 		return
-	var def_red := CombatMath.compute_defense_mitigation(float(stats.get("defesa", 20.0)), maxi(1, GameState.current_wave))
-	var item_red := float(stats.get("dano_recebido_red_pct", 0.0)) / 100.0
-	if amount > max_hp * 0.15:
-		item_red += float(stats.get("mitigacao_pico_pct", 0.0)) / 100.0
-	var final_dmg := maxf(1.0, amount * (1.0 - def_red) * (1.0 - active_mitigation) * (1.0 - minf(item_red, 0.6)))
-	var absorbed := minf(shield, final_dmg)
-	shield -= absorbed
-	final_dmg -= absorbed
+	var final_dmg := float(res["final_damage"])
 	if buff_value("stagger") > 0.0:
 		var delayed := final_dmg * minf(buff_value("stagger"), 0.8)
 		_stagger_pool += delayed

@@ -10,8 +10,22 @@ enum State { CHASE, TELEGRAPH, CASTING, STAGGER }
 var monster_id: String = "enxame"
 var mob_name: String = "Inimigo"
 var body_radius: float = 0.65
-var max_hp: float = 100.0
-var hp: float = 100.0
+var max_hp: float:
+	get: return entity_state.max_hp if entity_state != null else _cfg_max_hp
+	set(v):
+		_cfg_max_hp = v
+		if entity_state != null:
+			entity_state.max_hp = v
+var hp: float:
+	get: return entity_state.hp if entity_state != null else _cfg_hp
+	set(v):
+		_cfg_hp = v
+		if entity_state != null:
+			entity_state.hp = v
+var _cfg_max_hp: float = 100.0
+var _cfg_hp: float = 100.0
+var _role: String = "swarm"
+var ai_ctrl: AIController = null
 var damage: float = 12.0
 var defesa: float = 10.0
 var base_speed: float = 5.5
@@ -66,12 +80,24 @@ func configure(cfg: Dictionary, wave_num: int = 1) -> void:
 	gold_reward = int(cfg.get("gold_reward", 10))
 	xp_reward = int(cfg.get("xp_reward", 20))
 
-	var hp_scale := 1.0 if wave_num <= 10 else pow(1.18, float(wave_num - 10))
-	var dmg_scale := 1.0 if wave_num <= 10 else pow(1.10, float(wave_num - 10))
+	var diff_cfg := DifficultyConfig.get_config(GameState.difficulty)
+	var hp_scale := (1.0 if wave_num <= 10 else pow(1.18, float(wave_num - 10))) * float(diff_cfg["enemy_hp_mult"])
+	var dmg_scale := (1.0 if wave_num <= 10 else pow(1.10, float(wave_num - 10))) * float(diff_cfg["enemy_dmg_mult"])
+	_role = str(cfg.get("role", "swarm"))
 
-	max_hp = float(cfg.get("hp", 100.0)) * hp_scale
-	hp = max_hp
+	_cfg_max_hp = float(cfg.get("hp", 100.0)) * hp_scale
+	_cfg_hp = _cfg_max_hp
 	damage = float(cfg.get("damage", 12.0)) * dmg_scale
+	defesa = float(cfg.get("defesa", 10.0))
+	base_speed = float(cfg.get("speed", 5.5))
+	attack_range = float(cfg.get("attack_range", 2.5))
+	attack_cooldown = float(cfg.get("attack_cooldown", 1.4))
+	cast_time = float(cfg.get("cast_time", 0.0))
+	telegraph_time = float(cfg.get("telegraph_time", 0.0))
+	posture_max = float(cfg.get("posture_max", 0.0))
+	posture = posture_max
+	gold_reward = int(round(float(gold_reward) * float(diff_cfg["reward_mult"])))
+	xp_reward = int(round(float(xp_reward) * float(diff_cfg["reward_mult"])))
 	defesa = float(cfg.get("defesa", 10.0))
 	base_speed = float(cfg.get("speed", 5.5))
 	attack_range = float(cfg.get("attack_range", 2.5))
@@ -89,10 +115,19 @@ func configure(cfg: Dictionary, wave_num: int = 1) -> void:
 func _ready() -> void:
 	add_to_group(&"enemies")
 	entity_state = EntityState.new(mob_name, &"enemy", {"STR": 12, "AGI": 10, "DEX": 10, "INT": 8, "RAC": 8, "PER": 8, "VIT": 14, "VOL": 8, "LUK": 5})
-	entity_state.max_hp = max_hp
-	entity_state.hp = hp
+	entity_state.class_base_stats = {"vida_max": _cfg_max_hp}
+	entity_state.max_hp = _cfg_max_hp
+	entity_state.hp = _cfg_hp
 	entity_state.exp_reward = xp_reward
+	entity_state.equipment["armadura"] = EquipmentInstance.create("enemy_hide", {"slot": "armadura", "base_value": defesa, "rank": 1})
+	entity_state.died_once.connect(func(_e: EntityState, _k: EntityState) -> void: _finalize_rewards_once())
 	add_child(entity_state)
+	var arch := AIController.Archetype.MELEE_FIGHTER
+	if _role in ["caster", "toxic"]:
+		arch = AIController.Archetype.RANGED_ATTACKER
+	elif _role == "support":
+		arch = AIController.Archetype.SUPPORT
+	ai_ctrl = AIController.new(entity_state, arch, randf() * 0.15)
 	_apply_visual_scale_and_color()
 	_cast_label = Label3D.new()
 	_cast_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -218,7 +253,23 @@ func _execute_attack(target: Node3D) -> void:
 	if target != null and is_instance_valid(target) and target.has_method("take_damage"):
 		var dist := CombatMath.effective_xz_distance(global_position, target.global_position, body_radius, 0.5)
 		if dist <= attack_range + 1.2:
-			target.take_damage(damage * (1.0 - _weaken), self, "FISICO", false)
+			var t_es: EntityState = target.get("entity_state") if target.get("entity_state") is EntityState else null
+			if t_es != null and entity_state != null:
+				var res := ActionSystem.resolve_entity_hit(entity_state, t_es, {
+					"name": mob_name,
+					"is_magic": _role == "caster",
+					"weapon_min": damage * 0.85 * (1.0 - _weaken),
+					"weapon_max": damage * 1.15 * (1.0 - _weaken),
+					"skill_coef": 1.0
+				})
+				if target.has_method("_emit_vitals"):
+					target._emit_vitals()
+				if str(res["outcome"]) in ["DODGED", "PERFECT_DODGE"]:
+					EventBus.show_floating_text.emit(target.global_position + Vector3(0, 1.8, 0), "ESQUIVA", Color(0.8, 0.9, 1.0))
+				elif float(res["final_damage"]) > 0.0:
+					EventBus.show_floating_text.emit(target.global_position + Vector3(0, 1.8, 0), "-%d" % int(round(float(res["final_damage"]))), Color(1.0, 0.3, 0.3))
+			else:
+				target.take_damage(damage * (1.0 - _weaken), self, "FISICO", false)
 
 
 func _act_charmed(_dt: float) -> void:
@@ -308,6 +359,21 @@ func is_casting() -> bool:
 func _pick_threat_target() -> Node3D:
 	if _taunt_target != null and is_instance_valid(_taunt_target):
 		return _taunt_target
+	if ai_ctrl != null and entity_state != null:
+		var cands: Array[Dictionary] = []
+		var node_map := {}
+		for p in get_tree().get_nodes_in_group(&"player") + get_tree().get_nodes_in_group(&"pets") + get_tree().get_nodes_in_group(&"enemies"):
+			if p == self or not (p is Node3D) or not is_instance_valid(p):
+				continue
+			var p_es: EntityState = p.get("entity_state") if p.get("entity_state") is EntityState else null
+			if p_es == null:
+				continue
+			node_map[p_es.entity_id] = p
+			cands.append({"entity": p_es, "pos": (p as Node3D).global_position, "los": true, "is_casting": false})
+		var dec := ai_ctrl.evaluate(global_position, cands)
+		var tgt_es: EntityState = dec.get("target", null)
+		if tgt_es != null and node_map.has(tgt_es.entity_id):
+			return node_map[tgt_es.entity_id] as Node3D
 	var best: Node3D = null
 	var best_threat := -1.0
 	for p in get_tree().get_nodes_in_group(&"player") + get_tree().get_nodes_in_group(&"pets"):
@@ -404,12 +470,44 @@ func _damage_posture(amt: float) -> void:
 		EventBus.show_floating_text.emit(global_position + Vector3(0, 2.0, 0), "STAGGER!", Color(1.0, 0.65, 0.1))
 
 
+func sync_from_entity_state(res: Dictionary, source: Node) -> void:
+	var final_dmg := float(res.get("final_damage", 0.0))
+	var is_crit := bool(res.get("is_crit", false))
+	var element := str(res.get("element", "FISICO"))
+	GameState.total_damage_dealt += final_dmg
+	EventBus.damage_dealt.emit(source, self, final_dmg, is_crit, element)
+	EventBus.show_floating_text.emit(
+		global_position + Vector3(0, 1.5, 0),
+		"%d%s" % [int(round(final_dmg)), "!" if is_crit else ""],
+		Color(1.0, 0.85, 0.2) if is_crit else Color.WHITE
+	)
+	if source != null and ai_ctrl != null:
+		var src_es: EntityState = source.get("entity_state") if source.get("entity_state") is EntityState else null
+		if src_es != null:
+			ai_ctrl.add_threat(src_es.entity_id, final_dmg)
+	_flash_timer = 0.07
+	if mesh_inst != null and mesh_inst.material_override is StandardMaterial3D:
+		(mesh_inst.material_override as StandardMaterial3D).albedo_color = Color.WHITE
+	if entity_state != null and entity_state.hp <= 0.0:
+		_die(source)
+
+
+func _finalize_rewards_once() -> void:
+	if _dead:
+		return
+	_dead = true
+	GameState.total_kills += 1
+	GameState.add_gold(gold_reward)
+	GameState.add_exp(xp_reward)
+	EventBus.entity_died.emit(self, null)
+
+
 func _die(killer: Node) -> void:
 	if _dead:
 		return # P0 FIX: garante morte, XP e loot exatamente uma vez!
-	_dead = true
+	_finalize_rewards_once()
 	if entity_state != null:
-		entity_state.finalize_death(null)
+		entity_state.finalize_death(killer.get("entity_state") if (killer != null and killer.get("entity_state") is EntityState) else null)
 	_end_windup()
 	if drops_poison_on_death:
 		var surf := Area3D.new()
