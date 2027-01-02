@@ -1,3 +1,13 @@
+# Caravana 07 • leitura do combate
+
+Abra res://cp_lab/classes06.tscn. O nome da cena continua o mesmo. O arquivo view07.gd estende a versão 06 e mantém as regras de combate. A cena antiga lab.tscn continua independente.
+
+- Clique na criatura ou na placa para selecionar. Duplo clique liga o ataque automático. Tab alterna. O anel dourado marca o alvo. Ciano marca o jogador. O painel central compara a distância com o alcance básico.
+- Segure o botão direito e mova o mouse nos dois eixos. Use a roda para aproximar ou afastar, Q/E para girar, O para alternar inclinação e Home para restaurar. L orienta a câmera para o alvo. Girar manualmente desliga o acompanhamento.
+- Vermelho indica golpe ou roubo. Violeta identifica a magia do Bruto. Os tempos nas placas mostram a preparação. Os valores flutuantes representam a variação líquida de vida por passo de simulação.
+- O cenário usa quatro conjuntos extraídos de CP_05b.json, vila100_lod2, Run 02. O laboratório reagrupa as peças ao redor da pista. Casas e árvores têm função visual e somem quando entre a câmera e os personagens. Os limites de movimentação e colisão originais continuam ativos.
+- Para exportar, inclua cp_lab/*.json. Teste: godot --headless -s cp_lab/view07_test.gd.
+
 # Caravana 06 • Classes
 
 Abra **res://cp_lab/classes06.tscn** e use F6. Para comparar com a 05, abra lab.tscn. O menu do projeto continua igual.
