@@ -70,9 +70,6 @@ func _physics_process(dt):
 			if not message.ends_with("soltura"):
 				pose=0.42
 				pose_slot=r.slot
-		if message.contains(" −") and not message.contains("HP"):
-			for k in 5:
-				burst(r.mob[r.target]+Vector3.UP*0.85,Vector3(cos(k*TAU/5),0.5,sin(k*TAU/5)),kit)
 	previous_events=r.events.size()
 	pose=maxf(0,pose-dt)
 	var phase=sin(PI*pose/0.42)

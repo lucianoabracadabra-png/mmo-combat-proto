@@ -19,6 +19,11 @@ var travelled=0.0
 var move_target=0
 var move_value=0
 var surge=0
+var visual_action=0
+var visual_release=0
+var visual_skill=""
+var visual_contact=[0,0]
+var visual_contact_pos=[Vector3.ZERO,Vector3.ZERO]
 func skill(k):
 	return data[role()][k]
 func pace(i):
@@ -73,6 +78,8 @@ func use(k,direction):
 		log_event("Destino ocupado")
 		return false
 	slot=k
+	visual_action+=1
+	visual_skill=id
 	heavy=id in ["MAG-005","ARC-007"]
 	mark=mob[target]
 	planted=true
@@ -100,6 +107,12 @@ func disrupt(i):
 	opening[i]=3.0
 	log_event("Interrupção confirmada")
 	return true
+func damage(i,amount):
+	var before=life[i]
+	super.damage(i,amount)
+	if life[i]<before:
+		visual_contact[i]+=1
+		visual_contact_pos[i]=mob[i]
 func strike(i,n,hand=-1):
 	if life[i]<=0 or pos.distance_to(mob[i])>reach() or facing.dot(pos.direction_to(mob[i]))<0.1: return false
 	if hand>=0:
@@ -145,6 +158,7 @@ func fly(dt):
 			a.left-=step
 			if a.left<=0: shots.erase(a)
 func hit():
+	visual_release+=1
 	var i=aim
 	aim=-1
 	var s=skill(slot)
