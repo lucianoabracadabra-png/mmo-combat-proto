@@ -32,6 +32,8 @@ var stop=false
 var wave=1
 var side_sign=1
 var supplies=false
+var arena=false
+var between=false
 const RESCUE_SECONDS=3.5
 const RESCUE_RADIUS=1.7
 var rescue_left=0.0
@@ -55,6 +57,7 @@ func interact():
 		cargo=mini(3,cargo+1)
 		log_event("Caixa recuperada • lacre rompido")
 		return
+	if arena: return
 	if not stop:
 		log_event("O posto de apoio fica na metade da estrada")
 		return
@@ -151,13 +154,13 @@ func tick(dt,move,shield):
 		var away=cart.direction_to(pos)
 		pos=cart+(Vector3.BACK if away==Vector3.ZERO else away)*1.42
 	pos.x=clampf(pos.x,-6,6)
-	pos.z=clampf(pos.z,-35,5)
+	pos.z=clampf(pos.z,-9 if arena else -35,5)
 	if aim>=0:
 		if move.length()>0: planted=false
 		cast-=dt
 		if cast<=0: hit()
 	if stop: return
-	if cargo>0 and pos.distance_to(cart)<5:
+	if not arena and cargo>0 and pos.distance_to(cart)<5:
 		cart.z-=1.65*dt
 		if wave==1 and cart.z<=-14:
 			cart.z=-14
@@ -187,6 +190,9 @@ func tick(dt,move,shield):
 	if hp<=0: result="Guerreiro caiu"
 	elif cargo<=0 and rescue_left<=0: result="Carga perdida"
 	elif -cart.z>=END and rescue_left<=0: result="Entrega"
+	elif arena and life.max()==0 and rescue_left<=0:
+		if wave==3: result="Treino concluído"
+		else: between=true
 	elif time>=90: result="Prazo encerrado"
 	if result!="": log_event(result)
 func reward():

@@ -156,7 +156,7 @@ func _physics_process(dt):
 	yaw+=(int(down(KEY_Q))-int(down(KEY_E)))*dt*2
 	if active and started and not frozen:
 		var m=movement()
-		if down(KEY_1) and not r.supplies and r.pos.distance_to(r.mob[r.target])<=2.9: r.attack(false)
+		if down(KEY_1) and not r.supplies and r.pos.distance_to(r.mob[r.target])<=r.reach(): r.attack(false)
 		r.tick(dt,m,down(KEY_SPACE))
 		for i in 2: legs[i].rotation.x=sin(r.time*12+i*PI)*0.45*m.limit_length().length()
 		if r.result!="":
