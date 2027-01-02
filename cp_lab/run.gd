@@ -34,7 +34,7 @@ var side_sign=1
 var supplies=false
 var arena=false
 var between=false
-const RESCUE_SECONDS=3.5
+const RESCUE_SECONDS=6.0
 const RESCUE_RADIUS=1.7
 var rescue_left=0.0
 var dropped=Vector3.ZERO
@@ -180,7 +180,7 @@ func tick(dt,move,shield):
 		if clock[i]<0:
 			if mob[i].distance_to(goal)>1.6:
 				mob[i]=mob[i].move_toward(goal,dt*pace(i))
-			else: clock[i]=1.15 if i==0 else (5.6 if upgrade==1 else 3.8)
+			else: clock[i]=1.15 if i==0 else (8.0 if upgrade==1 else 6.0)
 		else:
 			clock[i]-=dt
 			if i==1: mob[i]=cart+Vector3(1.6*signf(mob[i].x),0,0)
