@@ -23,9 +23,9 @@ func _init():
 	r.impact(0)
 	check(r.hp==100,"guarda reforçada")
 	for side in [1,-1]:
-		for mode in [0,1,2,3]:
+		for mode in [0,1,2,3,4,5]:
 			r=Run.new(side,1 if mode==3 else 0)
-			if mode>=2: r.swap()
+			if mode in [2,3,5]: r.swap()
 			for frame in 5500:
 				if r.stop and r.pos.distance_to(r.cart)<3.5:
 					r.interact()
@@ -37,8 +37,13 @@ func _init():
 					if d>1.9: m=r.pos.direction_to(r.mob[r.target])
 					else: m=Vector3.ZERO
 					if d<=2.7: r.attack(r.power>=2)
+				if mode>=4 and r.rescue_left>0:
+					if r.pos.distance_to(r.dropped)<=r.RESCUE_RADIUS: r.interact()
+					else:
+						m=r.pos.direction_to(r.dropped)
+						if r.pos.distance_to(r.dropped)>3: r.dash(m)
 				r.tick(1.0/60,m,false)
 				if r.result!="": break
-			print([side,mode,r.result,r.time,r.cargo,r.hp])
-			check(r.reward()==0 if mode==0 else r.reward()==[0,0,2,3][mode],"rota")
+			print([side,mode,r.result,r.time,r.cargo,r.hp,r.recovered])
+			check((r.reward()>0 and r.recovered>0) if mode>=4 else r.reward()==[0,0,2,3][mode],"rota")
 	quit(errors)

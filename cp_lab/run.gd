@@ -32,6 +32,11 @@ var stop=false
 var wave=1
 var side_sign=1
 var supplies=false
+const RESCUE_SECONDS=3.5
+const RESCUE_RADIUS=1.7
+var rescue_left=0.0
+var dropped=Vector3.ZERO
+var recovered=0
 const CAMP=Vector3(0,0,-14)
 func dash(direction):
 	if dash_cd>0 or aim>=0 or stop: return
@@ -40,6 +45,16 @@ func dash(direction):
 	dash_cd=3.0
 	log_event("Passo Marcial")
 func interact():
+	if result!="": return
+	if rescue_left>0:
+		if pos.distance_to(dropped)>RESCUE_RADIUS:
+			log_event("Aproxime-se da caixa amarela")
+			return
+		rescue_left=0
+		recovered+=1
+		cargo=mini(3,cargo+1)
+		log_event("Caixa recuperada • lacre rompido")
+		return
 	if not stop:
 		log_event("O posto de apoio fica na metade da estrada")
 		return
@@ -104,7 +119,9 @@ func hit():
 func impact(i):
 	if i==1:
 		cargo-=1
-		log_event("Roubo • perdeu uma caixa")
+		dropped=Vector3(4.5 if mob[1].x>=0 else -4.5,0,cart.z+1.0)
+		rescue_left=RESCUE_SECONDS
+		log_event("Roubo • recupere a caixa com F")
 	else:
 		var angle=rad_to_deg(facing.angle_to(pos.direction_to(mob[0])))
 		var ok=guard and angle<=60
@@ -115,6 +132,9 @@ func impact(i):
 func tick(dt,move,shield):
 	if result!="": return
 	if not stop: time+=dt
+	if rescue_left>0:
+		rescue_left=maxf(0,rescue_left-dt)
+		if rescue_left==0: log_event("A caixa foi levada")
 	break_cd=maxf(0,break_cd-dt)
 	dash_cd=maxf(0,dash_cd-dt)
 	gcd=maxf(0,gcd-dt)
@@ -137,16 +157,17 @@ func tick(dt,move,shield):
 		cast-=dt
 		if cast<=0: hit()
 	if stop: return
-	if pos.distance_to(cart)<5:
+	if cargo>0 and pos.distance_to(cart)<5:
 		cart.z-=1.65*dt
 		if wave==1 and cart.z<=-14:
 			cart.z=-14
-			if life.max()==0:
+			if life.max()==0 and rescue_left<=0:
 				stop=true
 				log_event("Posto de apoio • F")
 				return
+		if wave==2 and cart.z<=-END and rescue_left>0: cart.z=-END
 	for i in 2:
-		if life[i]<=0: continue
+		if life[i]<=0 or (i==1 and cargo<=0): continue
 		if i==0 and rest>0:
 			rest-=dt
 			continue
@@ -164,8 +185,8 @@ func tick(dt,move,shield):
 				clock[i]=-1.0
 				if i==0: rest=1.1
 	if hp<=0: result="Guerreiro caiu"
-	elif cargo<=0: result="Carga perdida"
-	elif -cart.z>=END: result="Entrega"
+	elif cargo<=0 and rescue_left<=0: result="Carga perdida"
+	elif -cart.z>=END and rescue_left<=0: result="Entrega"
 	elif time>=90: result="Prazo encerrado"
 	if result!="": log_event(result)
 func reward():

@@ -55,6 +55,24 @@ func test():
 	await physics_frame
 	check(lab.r.time==time,"pausa")
 	tap(KEY_P)
+	lab.r.cargo=1
+	lab.r.impact(1)
+	await physics_frame
+	await physics_frame
+	check(lab.active and lab.dropped_box.visible,"última caixa recuperável")
+	tap(KEY_F)
+	check(lab.r.cargo==0,"F distante não recupera")
+	lab.r.pos=lab.r.dropped
+	tap(KEY_F)
+	tap(KEY_F)
+	check(lab.r.cargo==1 and lab.r.recovered==1 and lab.r.stolen==1,"F recupera uma vez e mantém roubo")
+	lab.r.impact(1)
+	lab.r.rescue_left=0.005
+	await physics_frame
+	await physics_frame
+	check(lab.r.result=="Carga perdida","prazo da última caixa")
+	tap(KEY_R)
+	tap(KEY_TAB)
 	lab.r.cart.z=-14
 	lab.r.pos=Vector3(2,0,-14)
 	lab.r.life=[0,0]
@@ -71,5 +89,5 @@ func test():
 	check(not lab.active and lab.bank==3,"entrega simulada")
 	tap(KEY_B)
 	tap(KEY_ENTER)
-	check(lab.bank==1 and lab.r.upgrade==1 and lab.r.mob[0].x>0,"compra e inversão")
+	check(lab.bank==1 and lab.r.upgrade==1 and lab.r.mob[0].x<0,"compra e inversão")
 	quit(errors)

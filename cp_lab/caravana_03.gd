@@ -1,6 +1,6 @@
 extends "res://cp_lab/lab.gd"
 ## Camada experimental. O contrato comum conserva os parâmetros da Caravana 02.
-const FILE="user://cp03_records.json"
+const FILE="user://cp04_records.json"
 const TITLES=["Escolta", "Carga selada", "Expresso"]
 const RULES=["1 moeda por caixa", "Sem roubos: +3 moedas", "Até 33 s: +2 moedas"]
 class Expedition extends "res://cp_lab/run.gd":
@@ -58,6 +58,8 @@ var best={}
 var trail=[]
 var show_trace=false
 var ghost
+var dropped_box
+var beacon
 var metrics
 var arc=[]
 var previous={}
@@ -77,6 +79,15 @@ func _ready():
 	metrics.add_theme_color_override("font_outline_color",Color.BLACK)
 	ghost=part(self,Vector3.ZERO,Vector3(0.42,1.1,0.42),"71ffca")
 	ghost.visible=false
+	dropped_box=part(self,Vector3.ZERO,Vector3(0.9,0.85,0.9),"ffcb35")
+	beacon=Label3D.new()
+	dropped_box.add_child(beacon)
+	beacon.position.y=1.3
+	beacon.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+	beacon.no_depth_test=true
+	beacon.font_size=42
+	beacon.pixel_size=0.009
+	beacon.modulate=Color.YELLOW
 	for i in 17:
 		var marker=part(self,Vector3.ZERO,Vector3(0.15,0.12,0.15),"ffbe4a")
 		marker.visible=false
@@ -128,9 +139,9 @@ func record_run():
 		if r.result=="": return
 	var id=group_id()
 	var data={"id":id,"contrato":TITLES[r.contract],"viagem":trip,"tempo":r.time,"resultado":r.result,
-		"hp":r.hp,"caixas":r.cargo,"roubos":r.stolen,"renda":r.reward(),"bloqueios":r.blocked,
+		"hp":r.hp,"caixas":r.cargo,"roubos":r.stolen,"recuperadas":r.recovered,"renda":r.reward(),"bloqueios":r.blocked,
 		"interrupcoes":r.interrupted,"acertos_area":r.swept,"eventos":r.events}
-	var path="user://caravana03.jsonl"
+	var path="user://caravana04.jsonl"
 	var stream=FileAccess.open(path,FileAccess.READ_WRITE if FileAccess.file_exists(path) else FileAccess.WRITE)
 	if stream and DisplayServer.get_name()!="headless":
 		stream.seek_end()
@@ -147,6 +158,18 @@ func record_run():
 func draw_state():
 	super.draw_state()
 	if not metrics: return
+	dropped_box.visible=active and r.rescue_left>0
+	if dropped_box.visible:
+		dropped_box.position=r.dropped+Vector3.UP*0.43
+		var distance=r.pos.distance_to(r.dropped)
+		var offset=(r.dropped-r.pos).rotated(Vector3.UP,-yaw)
+		var sideways="direita" if offset.x>0 else "esquerda"
+		var ahead="frente" if offset.z<0 else "trás"
+		var direction=sideways if abs(offset.x)>abs(offset.z) else ahead
+		beacon.text="F • %.1f s"%r.rescue_left
+		if not frozen:
+			var action="F  RECUPERAR" if distance<=r.RESCUE_RADIUS else "Corra para "+direction
+			prompt.text+="\n%s     •     Caixa a %.1f m     •     %.1f s     %s"%[action,distance,r.rescue_left,"ÚLTIMA CAIXA" if r.cargo==0 else ""]
 	var top=best.get(group_id(),{})
 	var samples=top.get("samples",[])
 	var index=int(r.time*10)
@@ -164,6 +187,6 @@ func draw_state():
 	var record="sem entrega comparável" if top.is_empty() else "%d moedas em %.1f s"%[top.coins,top.secs]
 	metrics.text="%s   •   %s   /   %s\n4  Arco de Ferro    T  Talho automático %s    V  fantasma %s\nRecorde deste lado e equipamento • %s"%[title,TITLES[choice],RULES[choice],"ON" if r.auto_hit else "OFF",trace,record]
 	if active and started:
-		metrics.text+="\nRoubos %d    Bloqueios %d    Interrupções %d    Acertos em área %d"%[r.stolen,r.blocked,r.interrupted,r.swept]
+		metrics.text+="\nRoubos %d    Recuperadas %d    Bloqueios %d    Interrupções %d    Acertos em área %d"%[r.stolen,r.recovered,r.blocked,r.interrupted,r.swept]
 	if not active and not previous.is_empty():
 		metrics.text+="\nÚltima • %s   %.1f s   %d roubos   %d interrupções   +%d de bônus"%[previous.contrato,previous.tempo,previous.roubos,previous.interrupcoes,r.bonus_coins()]
