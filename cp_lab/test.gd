@@ -1,5 +1,5 @@
 extends SceneTree
-const Run=preload("res://cp_lab/run.gd")
+const Run=preload("res://cp_lab/caravana_03.gd").Expedition
 var errors=0
 func check(ok,msg):
 	if not ok: errors+=1
