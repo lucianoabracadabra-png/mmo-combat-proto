@@ -1,8 +1,8 @@
 extends "res://cp_lab/run.gd"
 # Pares do Artefatário. As regras de cada arma são hipóteses locais.
-const ROLES=["Guerreiro","Mago","Arqueiro"]
-const MOVES=[["Talho","Golpe de Peso","Arco de Ferro"],["Pulso","Erupção","Nova"],["Disparo","Perfuração","Rajada"]]
-const REACH=[2.9,2.9,8.0,10.0,10.0,13.0]
+const ROLES=["Guerreiro","Mago","Arqueiro","Ladino"]
+const MOVES=[["Talho","Golpe de Peso","Arco de Ferro"],["Pulso","Erupção","Nova"],["Disparo","Perfuração","Rajada"],["Duas Pontas","Ferro Duplo","Corte de Passagem"]]
+const REACH=[2.9,2.9,8.0,10.0,10.0,13.0,2.35]
 var gear=0
 var mana=100.0
 var shots=[]

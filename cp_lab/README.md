@@ -1,3 +1,23 @@
+# Caravana 06 • Classes
+
+Abra **res://cp_lab/classes06.tscn** e use F6. Para comparar com a 05, abra lab.tscn. O menu do projeto continua igual.
+
+O treino começa com a carroça parada. Escolha com F1 Guerreiro, F2 Mago, F3 Arqueiro ou F4 Ladino. 8 alterna armas, exceto no Ladino, que usa duas instâncias da adaga CP-A056 do lote W12. M alterna treino e escolta antes de andar. No treino, troque de classe entre ondas e confirme com F. R volta à preparação.
+
+- 1 a 7 ativam habilidades na ordem da barra. Clique esquerdo ou 1 segurado repete a primeira em alcance. T ativa ou desativa a repetição automática. H pausa e mostra as descrições. X cancela preparação ou a parte restante da rajada. Mana, energia e recarga são comprometidas no início.
+- WASD move, Q/E giram, O muda a visão, Tab troca o alvo, Espaço mantém guarda, P pausa. As técnicas de movimento ocupam slots da barra. F recupera caixas e interage. No posto, 1 ou 2 escolhe o suprimento.
+- Guerreiro: Talho gera Ímpeto. Golpe de Peso recompensa parar. Arco de Ferro usa cone. Investida e Passo Marcial reposicionam. Quebra de Ritmo interfere em ações. Segundo Fôlego recupera vida.
+- Mago: Pulso Arcano só aplica ressonância no contato. Combine com Vértice para explorar a marca. Agulha reduz velocidade. Manto protege uma vez. Dobra exige destino livre. Lacre só funciona durante a descarga mágica do Bruto, a partir da segunda etapa. Condutor entrega Fluxo na conclusão.
+- Arqueiro: a soltura de Disparo de Guarda gera Foco. Mira Firme premia estabilidade. Arrasto desacelera. Rajada dispara em série. Passo é lateral. Interdição verifica a janela no impacto. Chuva resolve após a chegada.
+- Ladino: Duas Pontas resolve dois contatos e gera no máximo um Momentum. Corte de Passagem abre brecha quando completa o deslocamento e acerta. Passo de Esquina sai em diagonal. Contra-Corte exige aparo frontal. Corte de Desvio interrompe. Corte de Fenda explora brecha. Ferro Duplo gasta Momentum.
+
+## Limites e fontes
+skills06.json contém 28 fichas com IDs, nomes e descrições dos masters CP_ROOT01 a 04. A seleção do Guerreiro é experimental. As demais seguem prototype_starter_kit. value é magnitude base, cd e cast são segundos e cost usa o recurso primário. Custos, tempos, coeficientes, colisões simplificadas, equilíbrio e regras específicas em combat06.gd são de laboratório. A área usa a posição do alvo na preparação. Os blobs têm avisos básicos, sem animações, áudio ou ícones finais. O modo 06 tem namespace próprio nos recordes e compartilha o log local da 05. O registro global do MMO continua independente. Na exportação, inclua cp_lab/*.json.
+
+Para testar rode godot --headless -s cp_lab/classes06_test.gd na raiz. Testes de habilidades isoladas usam condições controladas. As oito rotas simulam treino e escolta com um equipamento por classe. Os bots não representam desempenho humano.
+
+---
+
 # Cidades Perdidas • Caravana 05
 
 No projeto do Git abra cp_lab/lab.tscn e pressione F6. O menu principal continua intacto. A rodada 05 mantém o nome do script caravana_03.gd para preservar as referências da cena.

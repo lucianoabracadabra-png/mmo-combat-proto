@@ -1,0 +1,262 @@
+[
+  [
+    {
+      "id": "WAR-001",
+      "name": "Talho",
+      "description": "Ataque fundamental que gera Ímpeto.",
+      "value": 16,
+      "cast": 0.2,
+      "cd": 0,
+      "cost": 0
+    },
+    {
+      "id": "WAR-002",
+      "name": "Golpe de Peso",
+      "description": "Ataque deliberado favorecido pela preparação imóvel.",
+      "value": 23,
+      "cast": 0.72,
+      "cd": 2,
+      "cost": 0
+    },
+    {
+      "id": "WAR-003",
+      "name": "Arco de Ferro",
+      "description": "Ataque de área cuja geometria depende da arma.",
+      "value": 22,
+      "cast": 0.25,
+      "cd": 3,
+      "cost": 1
+    },
+    {
+      "id": "WAR-005",
+      "name": "Investida",
+      "description": "Converte deslocamento em impacto sem invulnerabilidade.",
+      "value": 19,
+      "cast": 0.06,
+      "cd": 5,
+      "cost": 0
+    },
+    {
+      "id": "WAR-006",
+      "name": "Passo Marcial",
+      "description": "Reposiciona preservando orientação ao alvo.",
+      "value": 0,
+      "cast": 0,
+      "cd": 3,
+      "cost": 0
+    },
+    {
+      "id": "WAR-013",
+      "name": "Quebra de Ritmo",
+      "description": "Interrompe ação compatível; fora dela é ataque básico.",
+      "value": 10,
+      "cast": 0.1,
+      "cd": 5,
+      "cost": 0
+    },
+    {
+      "id": "WAR-016",
+      "name": "Segundo Fôlego",
+      "description": "Recuperação pessoal limitada e geração moderada de Ímpeto.",
+      "value": 28,
+      "cast": 0.25,
+      "cd": 15,
+      "cost": 0
+    }
+  ],
+  [
+    {
+      "id": "MAG-001",
+      "name": "Pulso Arcano",
+      "description": "Ao liberar uma carga de éter em linha ao alvo, causa dano mágico direto e deixa uma breve ressonância identificável; é a ação de manutenção do Fluxo.",
+      "value": 16,
+      "cast": 0.25,
+      "cd": 0,
+      "cost": 8
+    },
+    {
+      "id": "MAG-003",
+      "name": "Agulha de Geada",
+      "description": "Lança uma agulha de gelo que restringe brevemente a mobilidade no contato, criando abertura para reposicionamento.",
+      "value": 19,
+      "cast": 0.38,
+      "cd": 3,
+      "cost": 14
+    },
+    {
+      "id": "MAG-005",
+      "name": "Vértice",
+      "description": "Concentra energia em uma pequena área no chão, onde uma descarga mágica ocorre após a preparação visível.",
+      "value": 35,
+      "cast": 0.85,
+      "cd": 4,
+      "cost": 22
+    },
+    {
+      "id": "MAG-007",
+      "name": "Manto Prismático",
+      "description": "Forma proteção mágica pessoal que absorve parte da próxima agressão compatível; ao romper, desaparece.",
+      "value": 18,
+      "cast": 0,
+      "cd": 8,
+      "cost": 12
+    },
+    {
+      "id": "MAG-008",
+      "name": "Dobra Breve",
+      "description": "Desvia o próprio corpo por uma curta passagem de éter, reposicionando sem causar dano; depende de destino livre.",
+      "value": 0,
+      "cast": 0,
+      "cd": 4,
+      "cost": 8
+    },
+    {
+      "id": "MAG-013",
+      "name": "Lacre",
+      "description": "Desorganiza uma ação mágica que ainda esteja em preparação, interrompendo apenas conjurações compatíveis.",
+      "value": 0,
+      "cast": 0.1,
+      "cd": 4,
+      "cost": 6
+    },
+    {
+      "id": "MAG-004",
+      "name": "Condutor",
+      "description": "Dedica atenção a preparar Fluxo para a próxima conjuração; sustentar a preparação exige exposição e pode ser interrompido.",
+      "value": 2,
+      "cast": 1,
+      "cd": 6,
+      "cost": 0
+    }
+  ],
+  [
+    {
+      "id": "ARC-001",
+      "name": "Disparo de Guarda",
+      "description": "Disparo dirigido de manutenção que prepara Foco quando o arqueiro conclui o gesto de tiro. Ensina a distinguir soltar a corda de acertar o alvo.",
+      "value": 13,
+      "cast": 0.17,
+      "cd": 0,
+      "cost": 0
+    },
+    {
+      "id": "ARC-002",
+      "name": "Mira Firme",
+      "description": "Prepara um disparo preciso com melhor oportunidade quanto mais estável o arqueiro estiver durante a mira; permite abortar antes de soltar.",
+      "value": 34,
+      "cast": 0.78,
+      "cd": 2,
+      "cost": 1
+    },
+    {
+      "id": "ARC-004",
+      "name": "Flecha de Arrasto",
+      "description": "Flecha que restringe a velocidade do alvo atingido, ajudando o arqueiro a manter distância sem prendê-lo totalmente.",
+      "value": 17,
+      "cast": 0.22,
+      "cd": 3,
+      "cost": 0
+    },
+    {
+      "id": "ARC-005",
+      "name": "Rajada Cadenciada",
+      "description": "Executa sequência de disparos rápidos separados, exigindo manter orientação e oportunidade durante o encadeamento; não é uma única flecha multiplicada.",
+      "value": 11,
+      "cast": 0.12,
+      "cd": 5,
+      "cost": 2
+    },
+    {
+      "id": "ARC-008",
+      "name": "Passo de Aljava",
+      "description": "Reposiciona o arqueiro lateralmente sem perder a orientação para o alvo, mantendo uma linha de tiro potencial.",
+      "value": 0,
+      "cast": 0,
+      "cd": 3,
+      "cost": 0
+    },
+    {
+      "id": "ARC-010",
+      "name": "Tiro de Interdição",
+      "description": "Disparo breve para interromper uma preparação adversária compatível, desde que a flecha chegue em tempo.",
+      "value": 10,
+      "cast": 0.1,
+      "cd": 4,
+      "cost": 0
+    },
+    {
+      "id": "ARC-007",
+      "name": "Chuva Delimitada",
+      "description": "Arqueia uma descarga de flechas sobre área escolhida para pressionar um grupo; o local é sinalizado antes da chegada.",
+      "value": 30,
+      "cast": 0.3,
+      "cd": 6,
+      "cost": 2
+    }
+  ],
+  [
+    {
+      "id": "ROG-001",
+      "name": "Duas Pontas",
+      "description": "Ataque marcial fundamental em que uma adaga abre a ação e a outra a completa; prepara Momentum por execução ofensiva válida, sem transformar cada mão em recarga independente.",
+      "value": 9,
+      "cast": 0.12,
+      "cd": 0,
+      "cost": 9
+    },
+    {
+      "id": "ROG-003",
+      "name": "Corte de Passagem",
+      "description": "Ataque em deslocamento lateral que procura ângulo favorável ao redor do alvo, convertendo mudança de posição em oportunidade de Momentum.",
+      "value": 17,
+      "cast": 0.06,
+      "cd": 2,
+      "cost": 12
+    },
+    {
+      "id": "ROG-005",
+      "name": "Passo de Esquina",
+      "description": "Reposiciona o Ladino obliquamente para escapar do confronto frontal, preservando a possibilidade de retomar ataque sem imunidade automática.",
+      "value": 0,
+      "cast": 0,
+      "cd": 3,
+      "cost": 6
+    },
+    {
+      "id": "ROG-006",
+      "name": "Contra-Corte",
+      "description": "Prepara defesa com adaga secundária; se um ataque compatível for desviado, a mão dominante pode retaliar durante a abertura.",
+      "value": 21,
+      "cast": 0,
+      "cd": 4,
+      "cost": 8
+    },
+    {
+      "id": "ROG-008",
+      "name": "Corte de Desvio",
+      "description": "Ação rápida para perturbar preparação adversária compatível; valor principal vem do timing, não da potência.",
+      "value": 11,
+      "cast": 0.08,
+      "cd": 4,
+      "cost": 8
+    },
+    {
+      "id": "ROG-013",
+      "name": "Corte de Fenda",
+      "description": "Consome abertura confirmada para ataque concentrado e efeito ofensivo adicional; ausência de abertura impede a exploração, não apaga a defesa adversária.",
+      "value": 24,
+      "cast": 0.18,
+      "cd": 2,
+      "cost": 13
+    },
+    {
+      "id": "ROG-004",
+      "name": "Ferro Duplo",
+      "description": "Compromete as duas adagas em ataque combinado que consome Momentum acumulado; pode explorar abertura previamente criada.",
+      "value": 13,
+      "cast": 0.18,
+      "cd": 3,
+      "cost": 15
+    }
+  ]
+]

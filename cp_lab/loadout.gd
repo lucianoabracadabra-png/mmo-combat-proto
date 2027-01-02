@@ -47,7 +47,7 @@ func setup(hero):
 func sync(r):
 	for i in weapons.size(): weapons[i].visible=i==selected
 	var weapon=weapons[selected]
-	weapon.rotation.x=[-1.15,-1.08,-1.2,-0.38,-0.32,-0.32][selected]+minf(r.cast,0.85)
+	weapon.rotation.x=[-1.15,-1.08,-1.2,-0.38,-0.32,-0.32,-1.10][selected]+minf(r.cast,0.85)
 	weapon.rotation.y=0.22 if selected<2 else 0.0
 	for i in arrows.size():
 		arrows[i].visible=i<r.shots.size()

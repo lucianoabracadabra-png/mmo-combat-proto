@@ -132,6 +132,8 @@ func impact(i):
 		var damage=(0 if upgrade==2 else 4) if ok else 15
 		hp=maxi(0,hp-damage)
 		log_event(("Bloqueio" if ok else "Impacto")+" %d° • −%d HP"%[angle,damage])
+func pace(i):
+	return 3.85 if i==0 else 3.0
 func tick(dt,move,shield):
 	if result!="": return
 	if not stop: time+=dt
@@ -177,7 +179,7 @@ func tick(dt,move,shield):
 		var goal=pos if i==0 else cart
 		if clock[i]<0:
 			if mob[i].distance_to(goal)>1.6:
-				mob[i]=mob[i].move_toward(goal,dt*(3.85 if i==0 else 3.0))
+				mob[i]=mob[i].move_toward(goal,dt*pace(i))
 			else: clock[i]=1.15 if i==0 else (5.6 if upgrade==1 else 3.8)
 		else:
 			clock[i]-=dt
